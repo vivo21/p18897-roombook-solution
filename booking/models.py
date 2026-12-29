@@ -1,8 +1,8 @@
-"""Legacy models.
+"""Models for roombook (alternative implementation).
 
-The baseline stores the booking status as an arbitrary string column.  Part of
-the refactor is to turn it into a real TextChoices enum with a reversible data
-migration; this file intentionally has no choices in the initial workspace.
+The booking status is a real ``TextChoices`` enum.  Overlap safety is backed
+by a PostgreSQL exclusion constraint on the active time ranges; it is created
+by raw SQL inside migration 0002 and therefore is not declared in Meta.
 """
 from django.db import models
 
@@ -46,12 +46,17 @@ class Employee(models.Model):
 
 
 class Booking(models.Model):
+    class Status(models.TextChoices):
+        ACTIVE = "active", "进行中"
+        DONE = "done", "已完成"
+        CANCELED = "canceled", "已取消"
+
     title = models.CharField(max_length=120)
     room = models.ForeignKey(Room, on_delete=models.PROTECT, related_name="bookings")
     employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="bookings")
     start_at = models.DateTimeField()
     end_at = models.DateTimeField()
-    status = models.CharField(max_length=16, default="active")
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.ACTIVE)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
