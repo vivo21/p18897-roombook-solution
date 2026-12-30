@@ -85,5 +85,5 @@ git apply solution/refactor.patch   # 或 alt/fix.patch
 
 - `verifier/test_04_migrations.py` 会在本机 PostgreSQL 创建以 `ROOMBOOK_VERIFY_DB`/`ROOMBOOK_DB_NAME` 前缀和运行哈希命名的 `_m01..m05` 临时库；`run.sh` 会重建 `roombook_verify`。请确保 5433 端口 PG 17.6 可用并允许创建数据库。
 - 离线 wheel 为 cp313 win_amd64；Linux 审核环境请用 pip 安装 `requirements.txt`（版本锁定）或自行准备 Linux 的 psycopg-binary 轮子。
-- 独立设计复核是**独立 AI 复核**（`INDEPENDENT_REVIEW.md`），不是真人签字/人工验收；如平台要求真人签字需另行安排。
+- 独立设计复核是**独立 AI 复核**（`INDEPENDENT_REVIEW.md`）：共三轮，第 2 轮指出的静态检查绕过、极值月份 500 与文档/许可证小不一致已修复，第 3 轮从公开 refs 复跑结论为通过（无阻断缺陷）；这不是真人签字/人工验收，如平台要求真人签字需另行安排。
 - 本包按中标 bid 109995 的 roombook 承诺补交；原 GrantBook 两仓（`p18897-grantbook-*`）仅作历史保留，本包不声明 GrantBook 满足本单签约要求，最终以买家对 roombook 的验收为准。

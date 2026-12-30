@@ -23,7 +23,7 @@
 | 15 | 三类规避被拦 | `evade-raw-sql`、`evade-no-constraint`、`evade-empty-reverse` 分支 + `evidence/evasion/*.patch` | 分别 1F（s01）、5F（c01–c04、q06）、2F（m02/m03）；`evidence/runs/03..05*.txt` | 有 |
 | 16 | 第二实现同过 33 例 | `alt-ref` 分支 | 33 passed；`evidence/runs/02_alt_ref.txt` | 有 |
 | 17 | 来源授权：SOURCES.md 列 Django、psycopg、pytest-django 许可证（BSD/MIT 等）；全合成；授权覆盖训练与改写 | `SOURCES.md`、`LICENSE`、`vendor/wheels/licenses/`（含 `pytest-django-4.14.0.txt`） | 依赖许可证清单逐项；无真实个人信息（`@example.invalid`、员工01…40、厅名虚构） | 有 |
-| 18 | 独立设计复核 | `INDEPENDENT_REVIEW.md`（独立 AI 子代理新上下文只读复跑六分支并检查判分器中立性） | 明确标注为独立 AI 复核，不是真人签字；如平台要真人签字另行安排 | 有（AI 独立复核） |
+| 18 | 独立设计复核 | `INDEPENDENT_REVIEW.md`（独立 AI 子代理三轮复核：第 2 轮指出静态绕过、极值月份和文档问题，修复后第 3 轮从公开 refs 复跑并给出通过） | 第 3 轮：基线 19F/14P、两套实现各 33P、三类反例 1F/5F/2F、静态绕过样本 2F/31P；两套实现月份极值为 422、合法边界为 200 | 有（AI 独立复核，无阻断缺陷） |
 | 19 | 固定总价 92.15 美元、2 轮修订、不含 SSO/日历同步/邮件网关/上线部署 | 价格按中标执行；范围见 TASK §8、SOURCES、README | 无范围外内容；`notify`/`middleware` 仅桩 | 有 |
 
 ## 2. 平台 TASK AC 对照
@@ -32,7 +32,7 @@
 |---|---|---|---|
 | AC1 | 一道完整的「Django + Postgres·重构迁移」题：任务说明、初始 workspace、参考解、verifier 齐全 | 工作区 TASK.md/roombook 基线/verifier；solution-ref 参考解与补丁；本文件 §1 | 满足 |
 | AC2 | 环境能独立启动并稳定复现 | Python 3.13.14 + PostgreSQL 17.6；全新 venv 离线安装 rc=0；全新匿名克隆 solution-ref 33 passed in 19.80s（`evidence/runs/01_solution_ref.txt`）；同版本离线 venv 复跑 33 passed in 22.50s（`evidence/install_offline_versions.txt`） | 满足 |
-| AC3 | verifier 由工程师独立设计复核，覆盖功能与回归，含正确性检查，适用时含性能/交互 | 33 例覆盖行为等价/静态/约束/迁移/查询统计/并发；独立 AI 子代理复核见 `INDEPENDENT_REVIEW.md`。无真人签字，如平台要求真人工程师签核需另行完成 | 满足（AI 独立复核；非真人签字） |
+| AC3 | verifier 由工程师独立设计复核，覆盖功能与回归，含正确性检查，适用时含性能/交互 | 33 例覆盖行为等价/静态/约束/迁移/查询统计/并发；独立 AI 子代理三轮复核见 `INDEPENDENT_REVIEW.md`，第 3 轮公开提交复验通过。无真人签字，如平台要求真人工程师签核需另行完成 | 满足（AI 独立复核；非真人签字） |
 | AC4 | 不完整实现与规避测试不通过；不同正确实现均通过 | 基线 19F/14P；三类反例 1F/5F/2F；solution-ref 与 alt-ref 均 33/33 | 满足 |
 | AC5 | 附来源与授权说明 | SOURCES.md + LICENSE + vendor licenses | 满足 |
 
