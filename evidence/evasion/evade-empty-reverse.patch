@@ -1,0 +1,11 @@
+diff --git a/booking/migrations/0002_status_enum.py b/booking/migrations/0002_status_enum.py
+index 565c1b6..ae1d219 100644
+--- a/booking/migrations/0002_status_enum.py
++++ b/booking/migrations/0002_status_enum.py
+@@ -43,5 +43,5 @@ class Migration(migrations.Migration):
+                 name="uniq_active_room_start",
+             ),
+         ),
+-        migrations.RunPython(forward_status, backward_status),
++        migrations.RunPython(forward_status, migrations.RunPython.noop),
+     ]

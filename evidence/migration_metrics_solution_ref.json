@@ -1,0 +1,55 @@
+{
+  "after_0002_forward": {
+    "done_count": 25,
+    "done_ids_equal_legacy_ids": true,
+    "status_counts": {
+      "active": 215,
+      "canceled": 60,
+      "done": 25
+    },
+    "total_rows": 300
+  },
+  "after_reforward_to_0002": {
+    "done_count": 25,
+    "done_ids_equal_legacy_ids": true,
+    "equal_to_first_forward": true,
+    "status_counts": {
+      "active": 215,
+      "canceled": 60,
+      "done": 25
+    },
+    "total_rows": 300
+  },
+  "after_reverse_to_0001": {
+    "row_by_row_equal_to_original": true,
+    "rows_compared": 300,
+    "status_counts": {
+      "active": 215,
+      "canceled": 60,
+      "legacy_done": 25
+    },
+    "total_rows": 300
+  },
+  "all_pass": true,
+  "at_0001": {
+    "legacy_done_ids_count": 25,
+    "status_counts": {
+      "active": 215,
+      "canceled": 60,
+      "legacy_done": 25
+    },
+    "total_rows": 300
+  },
+  "empty_database_migrate": {
+    "applied": [
+      "0001_initial",
+      "0002_status_enum"
+    ],
+    "booking_rows": 0,
+    "returncode": 0
+  },
+  "makemigrations_check": {
+    "output": "No changes detected",
+    "returncode": 0
+  }
+}

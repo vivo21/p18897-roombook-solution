@@ -1,0 +1,6 @@
+# anonymous access checks (no Authorization header, GH_TOKEN unset; final SHAs)
+200 https://raw.githubusercontent.com/vivo21/p18897-roombook-workspace/9d8ca5821d9c5712003487462b29988236e5baf6/TASK.md
+200 https://raw.githubusercontent.com/vivo21/p18897-roombook-workspace/9d8ca5821d9c5712003487462b29988236e5baf6/verifier/run.sh
+200 https://raw.githubusercontent.com/vivo21/p18897-roombook-solution/35e6652822e40e4cd35e51a5f1765494da048610/booking/views.py
+200 https://raw.githubusercontent.com/vivo21/p18897-roombook-solution/1cc44cbe172d3b3f3c4eda7122366b273e5f3051/booking/services/booking.py
+200 https://codeload.github.com/vivo21/p18897-roombook-workspace/tar.gz/9d8ca5821d9c5712003487462b29988236e5baf6

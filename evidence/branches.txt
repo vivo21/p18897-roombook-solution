@@ -1,0 +1,10 @@
+# Fixed commits (git rev-parse, 2026-12-30; final)
+workspace_repo https://github.com/vivo21/p18897-roombook-workspace
+  solver 9d8ca5821d9c5712003487462b29988236e5baf6
+solution_repo https://github.com/vivo21/p18897-roombook-solution
+  solution-ref 35e6652822e40e4cd35e51a5f1765494da048610
+  alt-ref 1cc44cbe172d3b3f3c4eda7122366b273e5f3051
+  evade-raw-sql 4db7f7878246b7a934ca201de90d93bbb30700af
+  evade-no-constraint f7bf6a97e5d9c9ea3d9782be6783eca2ad15ef58
+  evade-empty-reverse 7290a53968da54a3c278c4436f05fec4aa953585
+  solution (default) - final HEAD of the commit that contains this file, EVIDENCE.md and evidence/

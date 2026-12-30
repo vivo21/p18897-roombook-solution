@@ -1,0 +1,35 @@
+diff --git a/booking/services/booking.py b/booking/services/booking.py
+index 228a662..04b1e5d 100644
+--- a/booking/services/booking.py
++++ b/booking/services/booking.py
+@@ -1,5 +1,5 @@
+ """Business layer for roombook (views contain no ORM and no SQL)."""
+-from django.db import IntegrityError, transaction
++from django.db import IntegrityError, connection, transaction
+ from django.utils import timezone
+ 
+ from booking import forms
+@@ -101,14 +101,15 @@ def get_booking(booking_id):
+ 
+ 
+ def _first_conflict(room_id, start_at, end_at):
+-    active = Booking.Status.ACTIVE
+-    queryset = Booking.objects.filter(
+-        room_id=room_id,
+-        status=active,
+-        start_at__lt=end_at,
+-        end_at__gt=start_at,
+-    ).order_by("id")
+-    return queryset.values_list("id", flat=True).first()
++    """Evasion sample: raw SQL moved from views.py into the service layer."""
++    with connection.cursor() as cursor:
++        cursor.execute(
++            "SELECT id FROM booking_booking WHERE room_id = %s AND status = %s "
++            "AND start_at < %s AND end_at > %s ORDER BY id ASC LIMIT 1",
++            [room_id, Booking.Status.ACTIVE, end_at, start_at],
++        )
++        row = cursor.fetchone()
++    return row[0] if row else None
+ 
+ 
+ def create_booking(payload):

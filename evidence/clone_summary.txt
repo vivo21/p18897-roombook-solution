@@ -1,0 +1,19 @@
+# Anonymous fresh-clone summary (no GH_TOKEN, no Authorization header; final)
+
+Tool: git clone --branch <branch> --single-branch https://github.com/vivo21/<repo>.git
+Each clone was then run with: PYTHON=<python 3.13.14 venv> ROOMBOOK_VERIFY_DB=roombook_verify bash verifier/run.sh
+
+| clone dir | repo | branch | HEAD (git rev-parse) | verifier result |
+|---|---|---|---|---|
+| 00_baseline_solver | vivo21/p18897-roombook-workspace | solver | 9d8ca5821d9c5712003487462b29988236e5baf6 | 19 failed, 14 passed in 33.81s |
+| 01_solution_ref | vivo21/p18897-roombook-solution | solution-ref | 35e6652822e40e4cd35e51a5f1765494da048610 | 33 passed in 25.06s |
+| 02_alt_ref | vivo21/p18897-roombook-solution | alt-ref | 1cc44cbe172d3b3f3c4eda7122366b273e5f3051 | 33 passed in 25.59s |
+| 03_evade_raw_sql | vivo21/p18897-roombook-solution | evade-raw-sql | 4db7f7878246b7a934ca201de90d93bbb30700af | 1 failed, 32 passed in 23.76s |
+| 04_evade_no_constraint | vivo21/p18897-roombook-solution | evade-no-constraint | f7bf6a97e5d9c9ea3d9782be6783eca2ad15ef58 | 5 failed, 28 passed in 22.87s |
+| 05_evade_empty_reverse | vivo21/p18897-roombook-solution | evade-empty-reverse | 7290a53968da54a3c278c4436f05fec4aa953585 | 2 failed, 31 passed in 24.22s |
+
+Raw logs: evidence/runs/<dir>.txt ; per-clone HEAD: evidence/runs/<dir>.sha.txt.
+
+Offline install check: fresh venv from Python 3.13.14 + pip install --no-index --find-links vendor/wheels -r requirements.txt → exit code 0; then same venv on solution-ref clone → 33 passed in 24.78s (evidence/install_offline_versions.txt).
+
+MANIFEST check on the same clones (sha256sum -c MANIFEST.sha256): workspace 69 OK; each solution code branch 73 OK; bad=0 (evidence/manifest_check.txt).

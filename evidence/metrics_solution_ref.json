@@ -1,0 +1,85 @@
+{
+  "all_pass": true,
+  "cancel_occupancy": {
+    "after_minutes": 8580,
+    "before_minutes": 8700,
+    "booking_minutes": 120,
+    "cancel_status": 302,
+    "floor_code": "F2",
+    "pass": true
+  },
+  "concurrency": {
+    "conflict_409": 7,
+    "errors": [],
+    "http_statuses": [
+      302,
+      409,
+      409,
+      409,
+      409,
+      409,
+      409,
+      409
+    ],
+    "pass": true,
+    "persisted_rows": 1,
+    "success_302": 1
+  },
+  "detail": {
+    "budget_max": 2,
+    "pass": true,
+    "sql_queries": 1,
+    "status": 200
+  },
+  "django": "5.1.15",
+  "list": {
+    "budget_max": 4,
+    "pass": true,
+    "sql_queries": 2,
+    "status": 200
+  },
+  "postgres_server": "PostgreSQL 17.6",
+  "psycopg": "3.3.11",
+  "python": "3.13.14",
+  "report": {
+    "budget_exact": 1,
+    "has_group_by": true,
+    "pass": true,
+    "sql_queries": 1,
+    "status": 200
+  },
+  "report_floor_vs_active_only_sql": {
+    "expected": {
+      "F1": [
+        103,
+        7290
+      ],
+      "F2": [
+        112,
+        8700
+      ]
+    },
+    "pass": true,
+    "reported": {
+      "F1": [
+        103,
+        7290
+      ],
+      "F2": [
+        112,
+        8700
+      ]
+    }
+  },
+  "seed": {
+    "bookings_total": 300,
+    "employees": 40,
+    "floors": 2,
+    "rooms": 18,
+    "status_counts": {
+      "active": 215,
+      "canceled": 60,
+      "done": 25
+    }
+  }
+}

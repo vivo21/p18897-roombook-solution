@@ -1,0 +1,408 @@
+recreated roombook_verify
+Operations to perform:
+  Apply all migrations: booking
+Running migrations:
+  Applying booking.0001_initial... OK
+{"bookings_total": 300, "employees": 40, "floors": 2, "legacy_done_group_total": 25, "local_zone": "Asia/Shanghai", "migration_0002_applied": false, "rooms": 18, "seed": 20261224, "status_counts": {"active": 215, "canceled": 60, "done": 0, "legacy_done": 25}}
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe
+rootdir: D:\ClawHunt\deliverables\p18897-roombook-clones\00_baseline_solver
+collecting ... collected 33 items
+
+verifier/test_01_equivalence.py::test_e01_rooms_list_has_18_rooms_and_2_floors PASSED
+verifier/test_01_equivalence.py::test_e02_rooms_floor_filter_returns_nine_rooms PASSED
+verifier/test_01_equivalence.py::test_e03_bookings_list_page1_total_and_order PASSED
+verifier/test_01_equivalence.py::test_e04_bookings_room_filter_page2_and_status_filter PASSED
+verifier/test_01_equivalence.py::test_e05_booking_detail_key_fields PASSED
+verifier/test_01_equivalence.py::test_e06_create_valid_booking_redirects_to_detail PASSED
+verifier/test_01_equivalence.py::test_e07_create_overlapping_active_booking_returns_409 PASSED
+verifier/test_01_equivalence.py::test_e08_cancel_active_booking PASSED
+verifier/test_01_equivalence.py::test_e09_invalid_duration_returns_422 PASSED
+verifier/test_01_equivalence.py::test_e10_reports_month_page_structure PASSED
+verifier/test_01_equivalence.py::test_e11_unknown_booking_returns_404 PASSED
+verifier/test_01_equivalence.py::test_e12_canceled_filter_and_missing_title PASSED
+verifier/test_02_structure.py::test_s01_views_and_services_contain_no_raw_sql FAILED
+verifier/test_02_structure.py::test_s02_longest_function_at_most_40_lines FAILED
+verifier/test_02_structure.py::test_s03_business_logic_lives_in_services_booking FAILED
+verifier/test_02_structure.py::test_s04_status_uses_textchoices FAILED
+verifier/test_02_structure.py::test_s05_no_bare_string_status_comparison FAILED
+verifier/test_03_constraints.py::test_c01_same_room_same_slot_is_rejected_by_database FAILED
+verifier/test_03_constraints.py::test_c02_canceled_booking_frees_the_slot_at_database_level FAILED
+verifier/test_03_constraints.py::test_c03_cross_room_same_slot_does_not_conflict FAILED
+verifier/test_03_constraints.py::test_c04_adjacent_booking_does_not_conflict FAILED
+verifier/test_03_constraints.py::test_c05_invalid_duration_returns_422 PASSED
+verifier/test_04_migrations.py::test_m01_forward_maps_legacy_done_to_done_with_same_counts FAILED
+verifier/test_04_migrations.py::test_m02_reverse_restores_every_row FAILED
+verifier/test_04_migrations.py::test_m03_forward_reverse_forward_is_stable FAILED
+verifier/test_04_migrations.py::test_m04_migration_file_exists_and_no_pending_changes FAILED
+verifier/test_04_migrations.py::test_m05_migrations_run_on_empty_database FAILED
+verifier/test_05_queries_stats.py::test_q01_list_query_count_at_most_4 FAILED
+verifier/test_05_queries_stats.py::test_q02_detail_query_count_at_most_2 FAILED
+verifier/test_05_queries_stats.py::test_q03_monthly_report_is_one_grouped_aggregate FAILED
+verifier/test_05_queries_stats.py::test_q04_canceled_booking_is_not_counted_in_occupancy PASSED
+verifier/test_05_queries_stats.py::test_q05_floor_summary_equals_active_only_database_aggregate FAILED
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking FAILED
+
+================================== FAILURES ===================================
+_______________ test_s01_views_and_services_contain_no_raw_sql ________________
+
+    def test_s01_views_and_services_contain_no_raw_sql():
+        offenders = []
+        for path in _code_files():
+            text = path.read_text(encoding="utf-8")
+            for match in RAW_SQL_PATTERN.finditer(text):
+                offenders.append("%s: %s" % (path.relative_to(BASE_DIR), match.group(0)))
+>       assert not offenders, "raw SQL found in views/services: %s" % offenders
+E       AssertionError: raw SQL found in views/services: ['booking\\views.py: cursor.execute', 'booking\\views.py: from django.db import connection', 'booking\\views.py: connection.cursor', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', 'booking\\views.py: connection.cursor', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', 'booking\\views.py: connection.cursor', 'booking\\views.py: connection.cursor', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', 'booking\\views.py: connection.cursor', 'booking\\views.py: cursor.execute', 'booking\\views.py: connection.cursor', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', 'booking\\views.py: connection.cursor', 'booking\\views.py: connection.cursor']
+E       assert not ['booking\\views.py: cursor.execute', 'booking\\views.py: from django.db import connection', 'booking\\views.py: connection.cursor', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', 'booking\\views.py: cursor.execute', ...]
+
+verifier\test_02_structure.py:42: AssertionError
+_________________ test_s02_longest_function_at_most_40_lines __________________
+
+    def test_s02_longest_function_at_most_40_lines():
+        offenders = []
+        roots = [BOOKING / "views.py", BOOKING / "models.py"] + _service_files()
+        forms = BOOKING / "forms.py"
+        if forms.exists():
+            roots.append(forms)
+        for path in roots:
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    length = node.end_lineno - node.lineno + 1
+                    if length > 40:
+                        offenders.append("%s:%s %s (%d lines)" % (
+                            path.relative_to(BASE_DIR), node.lineno, node.name, length
+                        ))
+>       assert not offenders, "functions over 40 lines: %s" % offenders
+E       AssertionError: functions over 40 lines: ['booking\\views.py:289 bookings_view (42 lines)', 'booking\\views.py:347 _validate_create_payload (52 lines)']
+E       assert not ['booking\\views.py:289 bookings_view (42 lines)', 'booking\\views.py:347 _validate_create_payload (52 lines)']
+
+verifier\test_02_structure.py:60: AssertionError
+______________ test_s03_business_logic_lives_in_services_booking ______________
+
+    def test_s03_business_logic_lives_in_services_booking():
+        services = BOOKING / "services" / "booking.py"
+>       assert services.exists(), "booking/services/booking.py is missing"
+E       AssertionError: booking/services/booking.py is missing
+E       assert False
+E        +  where False = exists()
+E        +    where exists = WindowsPath('D:/ClawHunt/deliverables/p18897-roombook-clones/00_baseline_solver/booking/services/booking.py').exists
+
+verifier\test_02_structure.py:65: AssertionError
+______________________ test_s04_status_uses_textchoices _______________________
+
+    def test_s04_status_uses_textchoices():
+        src = (BOOKING / "models.py").read_text(encoding="utf-8")
+>       assert re.search(r"class\s+Status\s*\(\s*models\.TextChoices\s*\)", src), (
+            "models.py has no Status(models.TextChoices)"
+        )
+E       AssertionError: models.py has no Status(models.TextChoices)
+E       assert None
+E        +  where None = <function search at 0x000001D4E2DBD6C0>('class\\s+Status\\s*\\(\\s*models\\.TextChoices\\s*\\)', '"""Legacy models.\n\nThe baseline stores the booking status as an arbitrary string column.  Part of\nthe refactor is to turn it into a real TextChoices enum with a reversible data\nmigration; this file intentionally has no choices in the initial workspace.\n"""\nfrom django.db import models\n\n\nclass Floor(models.Model):\n    code = models.CharField(max_length=8, unique=True)\n    name = models.CharField(max_length=40, unique=True)\n\n    class Meta:\n        ordering = ["id"]\n\n    def __str__(self):\n        return "%s %s" % (self.code, self.name)\n\n\nclass Room(models.Model):\n    code = models.CharField(max_length=16, unique=True)\n    name = models.CharField(max_length=40)\n    floor = models.ForeignKey(Floor, on_delete=models.PROTECT, related_name="rooms")\n    capacity = models.PositiveSmallIntegerField()\n    equipment = models.CharField(max_length=120)\n\n    class Meta:\n        ordering = ["code"]\n\n    def __str__(self):\n        return "%s %s" % (self.code, self.name)\n\n\nclass Employee(models.Model):\n    employee_no = models.CharField(max_length=12, unique=True)\n    name = models.CharField(max_length=40)\n    department = models.CharField(max_length=40)\n    email = models.EmailField(max_length=120)\n\n    class Meta:\n        ordering = ["employee_no"]\n\n    def __str__(self):\n        return "%s %s" % (self.employee_no, self.name)\n\n\nclass Booking(models.Model):\n    title = models.CharField(max_length=120)\n    room = models.ForeignKey(Room, on_delete=models.PROTECT, related_name="bookings")\n    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="bookings")\n    start_at = models.DateTimeField()\n    end_at = models.DateTimeField()\n    status = models.CharField(max_length=16, default="active")\n    created_at = models.DateTimeField(auto_now_add=True)\n\n    class Meta:\n        ordering = ["start_at", "id"]\n        indexes = [\n            models.Index(fields=["room", "start_at"], name="booking_room_start_idx"),\n            models.Index(fields=["status"], name="booking_status_idx"),\n            models.Index(fields=["start_at"], name="booking_start_idx"),\n        ]\n\n    def __str__(self):\n        return "%s %s" % (self.title, self.start_at)\n')
+E        +    where <function search at 0x000001D4E2DBD6C0> = re.search
+
+verifier\test_02_structure.py:83: AssertionError
+__________________ test_s05_no_bare_string_status_comparison __________________
+
+    def test_s05_no_bare_string_status_comparison():
+        offenders = []
+        for path in _code_files():
+            lines = path.read_text(encoding="utf-8").splitlines()
+            for number, line in enumerate(lines, 1):
+                for pattern in BARE_STATUS_PATTERNS:
+                    if re.search(pattern, line):
+                        offenders.append("%s:%d: %s" % (path.relative_to(BASE_DIR), number, line.strip()))
+                        break
+>       assert not offenders, "bare string status comparisons: %s" % offenders
+E       AssertionError: bare string status comparisons: ['booking\\views.py:85: return status == "active"']
+E       assert not ['booking\\views.py:85: return status == "active"']
+
+verifier\test_02_structure.py:103: AssertionError
+____________ test_c01_same_room_same_slot_is_rejected_by_database _____________
+
+    def test_c01_same_room_same_slot_is_rejected_by_database():
+        _cleanup()
+        conn = pg_connect()
+        try:
+            _insert(conn, PREFIX + "c01-A", 1, _dt(10, 10), _dt(10, 11))
+>           with pytest.raises(pg_errors.IntegrityError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE IntegrityError
+
+verifier\test_03_constraints.py:42: Failed
+_________ test_c02_canceled_booking_frees_the_slot_at_database_level __________
+
+    def test_c02_canceled_booking_frees_the_slot_at_database_level():
+        _cleanup()
+        conn = pg_connect()
+        try:
+            _insert(conn, PREFIX + "c02-A", 1, _dt(11, 10), _dt(11, 11))
+>           with pytest.raises(pg_errors.IntegrityError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE IntegrityError
+
+verifier\test_03_constraints.py:54: Failed
+_______________ test_c03_cross_room_same_slot_does_not_conflict _______________
+
+    def test_c03_cross_room_same_slot_does_not_conflict():
+        _cleanup()
+        conn = pg_connect()
+        try:
+            _insert(conn, PREFIX + "c03-A", 1, _dt(12, 10), _dt(12, 11))
+>           with pytest.raises(pg_errors.IntegrityError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE IntegrityError
+
+verifier\test_03_constraints.py:77: Failed
+_________________ test_c04_adjacent_booking_does_not_conflict _________________
+
+    def test_c04_adjacent_booking_does_not_conflict():
+        _cleanup()
+        conn = pg_connect()
+        try:
+            _insert(conn, PREFIX + "c04-A", 1, _dt(13, 10), _dt(13, 11))
+>           with pytest.raises(pg_errors.IntegrityError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE IntegrityError
+
+verifier\test_03_constraints.py:96: Failed
+_________ test_m01_forward_maps_legacy_done_to_done_with_same_counts __________
+
+    def test_m01_forward_maps_legacy_done_to_done_with_same_counts():
+        name = _migration_db("m01")
+        original, counts = prepare_db_at_0001(name)
+        assert len(original) == 300
+        assert counts == EXPECTED, counts
+    
+>       _migrate(name, "0002")
+
+verifier\test_04_migrations.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'roombook_verify_m01', version = '0002'
+
+    def _migrate(name, version):
+        proc = manage(name, "migrate", "booking", version, "--noinput")
+>       assert proc.returncode == 0, "migrate %s failed: %s\n%s" % (version, proc.stdout, proc.stderr)
+E       AssertionError: migrate 0002 failed: 
+E         CommandError: Cannot find a migration matching '0002' from app 'booking'.
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['D:\\ClawHunt\\deliverables\\p18897-roombook-workspace\\.venv\\Scripts\\python.exe', 'D:\\ClawHunt\\deliverables\\p18897-roombook-clones\\00_baseline_solver\\manage.py', 'migrate', 'booking', '0002', '--noinput'], returncode=1, stdout='', stderr="CommandError: Cannot find a migration matching '0002' from app 'booking'.\n").returncode
+
+verifier\test_04_migrations.py:32: AssertionError
+_____________________ test_m02_reverse_restores_every_row _____________________
+
+    def test_m02_reverse_restores_every_row():
+        name = _migration_db("m02")
+        original, _ = prepare_db_at_0001(name)
+>       _migrate(name, "0002")
+
+verifier\test_04_migrations.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'roombook_verify_m02', version = '0002'
+
+    def _migrate(name, version):
+        proc = manage(name, "migrate", "booking", version, "--noinput")
+>       assert proc.returncode == 0, "migrate %s failed: %s\n%s" % (version, proc.stdout, proc.stderr)
+E       AssertionError: migrate 0002 failed: 
+E         CommandError: Cannot find a migration matching '0002' from app 'booking'.
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['D:\\ClawHunt\\deliverables\\p18897-roombook-workspace\\.venv\\Scripts\\python.exe', 'D:\\ClawHunt\\deliverables\\p18897-roombook-clones\\00_baseline_solver\\manage.py', 'migrate', 'booking', '0002', '--noinput'], returncode=1, stdout='', stderr="CommandError: Cannot find a migration matching '0002' from app 'booking'.\n").returncode
+
+verifier\test_04_migrations.py:32: AssertionError
+_________________ test_m03_forward_reverse_forward_is_stable __________________
+
+    def test_m03_forward_reverse_forward_is_stable():
+        name = _migration_db("m03")
+        original, _ = prepare_db_at_0001(name)
+>       _migrate(name, "0002")
+
+verifier\test_04_migrations.py:76: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+name = 'roombook_verify_m03', version = '0002'
+
+    def _migrate(name, version):
+        proc = manage(name, "migrate", "booking", version, "--noinput")
+>       assert proc.returncode == 0, "migrate %s failed: %s\n%s" % (version, proc.stdout, proc.stderr)
+E       AssertionError: migrate 0002 failed: 
+E         CommandError: Cannot find a migration matching '0002' from app 'booking'.
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['D:\\ClawHunt\\deliverables\\p18897-roombook-workspace\\.venv\\Scripts\\python.exe', 'D:\\ClawHunt\\deliverables\\p18897-roombook-clones\\00_baseline_solver\\manage.py', 'migrate', 'booking', '0002', '--noinput'], returncode=1, stdout='', stderr="CommandError: Cannot find a migration matching '0002' from app 'booking'.\n").returncode
+
+verifier\test_04_migrations.py:32: AssertionError
+____________ test_m04_migration_file_exists_and_no_pending_changes ____________
+
+    def test_m04_migration_file_exists_and_no_pending_changes():
+        migration = BASE_DIR / "booking" / "migrations" / "0002_status_enum.py"
+>       assert migration.exists(), "booking/migrations/0002_status_enum.py is missing"
+E       AssertionError: booking/migrations/0002_status_enum.py is missing
+E       assert False
+E        +  where False = exists()
+E        +    where exists = WindowsPath('D:/ClawHunt/deliverables/p18897-roombook-clones/00_baseline_solver/booking/migrations/0002_status_enum.py').exists
+
+verifier\test_04_migrations.py:97: AssertionError
+__________________ test_m05_migrations_run_on_empty_database __________________
+
+    def test_m05_migrations_run_on_empty_database():
+        name = _migration_db("m05")
+        drop_create_db(name)
+        proc = manage(name, "migrate", "--noinput")
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        names = applied_migrations(name)
+        assert "0001_initial" in names
+>       assert "0002_status_enum" in names, "0002_status_enum was not applied on an empty database"
+E       AssertionError: 0002_status_enum was not applied on an empty database
+E       assert '0002_status_enum' in ['0001_initial']
+
+verifier\test_04_migrations.py:114: AssertionError
+_____________________ test_q01_list_query_count_at_most_4 _____________________
+
+    def test_q01_list_query_count_at_most_4():
+        with CaptureQueriesContext(connection) as captured:
+            response = _client().get("/bookings")
+        assert response.status_code == 200
+>       assert len(captured) <= 4, "list used %d SQL queries: %s" % (
+            len(captured), [query["sql"][:80] for query in captured.captured_queries]
+        )
+E       AssertionError: list used 32 SQL queries: ['SELECT COUNT(*) FROM booking_booking b WHERE 1=1', 'SELECT b.id, b.title, b.room_id, b.employee_id, b.start_at, b.end_at, b.status F', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 17', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 2', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 10', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 13', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 2', 'SELECT f.name FROM booking_floor f WHERE f.id = 1', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 35', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 18', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 1', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 1', 'SELECT f.name FROM booking_floor f WHERE f.id = 1', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 25', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 16', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 24', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 10', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 27', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 17', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 25', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 12', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 21', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 13', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 5']
+E       assert 32 <= 4
+E        +  where 32 = len(<django.test.utils.CaptureQueriesContext object at 0x000001D4E81B1D30>)
+
+verifier\test_05_queries_stats.py:41: AssertionError
+____________________ test_q02_detail_query_count_at_most_2 ____________________
+
+    def test_q02_detail_query_count_at_most_2():
+        booking_id = db_one(
+            "SELECT id FROM booking_booking WHERE title = %s", ("ԤԼ-100",)
+        )[0]
+        with CaptureQueriesContext(connection) as captured:
+            response = _client().get("/bookings/%d" % booking_id)
+        assert response.status_code == 200
+>       assert len(captured) <= 2, "detail used %d SQL queries" % len(captured)
+E       AssertionError: detail used 4 SQL queries
+E       assert 4 <= 2
+E        +  where 4 = len(<django.test.utils.CaptureQueriesContext object at 0x000001D4E80AF9D0>)
+
+verifier\test_05_queries_stats.py:53: AssertionError
+______________ test_q03_monthly_report_is_one_grouped_aggregate _______________
+
+    def test_q03_monthly_report_is_one_grouped_aggregate():
+        with CaptureQueriesContext(connection) as captured:
+            response = _client().get("/reports", {"month": "2026-12"})
+        assert response.status_code == 200
+>       assert len(captured) == 1, "report used %d SQL queries" % len(captured)
+E       AssertionError: report used 5 SQL queries
+E       assert 5 == 1
+E        +  where 5 = len(<django.test.utils.CaptureQueriesContext object at 0x000001D4E80AF750>)
+
+verifier\test_05_queries_stats.py:60: AssertionError
+________ test_q05_floor_summary_equals_active_only_database_aggregate _________
+
+    def test_q05_floor_summary_equals_active_only_database_aggregate():
+        start, end = month_bounds()
+        expected = {}
+        for floor_id, floor_code in db_all("SELECT id, code FROM booking_floor ORDER BY id"):
+            row = db_one(
+                """
+                SELECT COUNT(*) FILTER (WHERE b.status = 'active'),
+                       COALESCE(SUM(CASE WHEN b.status = 'active'
+                                         THEN EXTRACT(EPOCH FROM (b.end_at - b.start_at)) / 60.0
+                                         ELSE 0 END), 0)
+                FROM booking_room r
+                LEFT JOIN booking_booking b
+                  ON b.room_id = r.id AND b.start_at >= %s AND b.start_at < %s
+                WHERE r.floor_id = %s
+                """,
+                (start, end, floor_id),
+            )
+            expected[floor_code] = (int(row[0] or 0), int(round(float(row[1] or 0))))
+    
+        html = _client().get("/reports", {"month": "2026-12"}).content.decode("utf-8")
+        rows = floor_rows(html)
+        assert set(rows) == set(expected)
+        for code, (bookings, minutes) in expected.items():
+>           assert rows[code]["bookings"] == bookings, (
+                "floor %s bookings reported %d, active-only DB value %d" % (
+                    code, rows[code]["bookings"], bookings
+                )
+            )
+E           AssertionError: floor F1 bookings reported 113, active-only DB value 103
+E           assert 113 == 103
+
+verifier\test_05_queries_stats.py:121: AssertionError
+__________ test_q06_concurrent_same_slot_creates_exactly_one_booking __________
+
+    def test_q06_concurrent_same_slot_creates_exactly_one_booking():
+        _cleanup(CONCURRENCY_PREFIX)
+        slot_start = datetime(2027, 6, 1, 10, 0, tzinfo=LOCAL_ZONE)
+        slot_end = datetime(2027, 6, 1, 11, 0, tzinfo=LOCAL_ZONE)
+    
+        # Part A (deterministic): connection A inserts an uncommitted active row;
+        # connection B must block on the database guarantee and fail after A commits.
+        conn_a = psycopg.connect(**dsn(db_name()), autocommit=False)
+        outcome = {}
+    
+        def worker_b():
+            conn_b = psycopg.connect(**dsn(db_name()), autocommit=False)
+            try:
+                with conn_b.cursor() as cur:
+                    cur.execute("SET statement_timeout = '5000'")
+                    cur.execute(
+                        "INSERT INTO booking_booking "
+                        "(title, room_id, employee_id, start_at, end_at, status, created_at) "
+                        "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                        [
+                            CONCURRENCY_PREFIX + "db-B", 1, 2, slot_start, slot_end,
+                            "active", datetime.now(dt_timezone.utc),
+                        ],
+                    )
+                conn_b.commit()
+                outcome["result"] = "inserted"
+            except Exception as exc:  # noqa: BLE001
+                conn_b.rollback()
+                outcome["result"] = type(exc).__name__
+                outcome["integrity"] = isinstance(exc, pg_errors.IntegrityError)
+            finally:
+                conn_b.close()
+    
+        thread = None
+        try:
+            _insert_raw(conn_a, CONCURRENCY_PREFIX + "db-A", 1, 1, slot_start, slot_end)
+            thread = threading.Thread(target=worker_b, daemon=True)
+            thread.start()
+            time.sleep(0.5)
+            blocked = thread.is_alive()
+            conn_a.commit()
+            thread.join(10)
+>           assert blocked, "second insert completed while the first was uncommitted (no DB guarantee)"
+E           AssertionError: second insert completed while the first was uncommitted (no DB guarantee)
+E           assert False
+
+verifier\test_05_queries_stats.py:191: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_02_structure.py::test_s01_views_and_services_contain_no_raw_sql
+FAILED verifier/test_02_structure.py::test_s02_longest_function_at_most_40_lines
+FAILED verifier/test_02_structure.py::test_s03_business_logic_lives_in_services_booking
+FAILED verifier/test_02_structure.py::test_s04_status_uses_textchoices - Asse...
+FAILED verifier/test_02_structure.py::test_s05_no_bare_string_status_comparison
+FAILED verifier/test_03_constraints.py::test_c01_same_room_same_slot_is_rejected_by_database
+FAILED verifier/test_03_constraints.py::test_c02_canceled_booking_frees_the_slot_at_database_level
+FAILED verifier/test_03_constraints.py::test_c03_cross_room_same_slot_does_not_conflict
+FAILED verifier/test_03_constraints.py::test_c04_adjacent_booking_does_not_conflict
+FAILED verifier/test_04_migrations.py::test_m01_forward_maps_legacy_done_to_done_with_same_counts
+FAILED verifier/test_04_migrations.py::test_m02_reverse_restores_every_row - ...
+FAILED verifier/test_04_migrations.py::test_m03_forward_reverse_forward_is_stable
+FAILED verifier/test_04_migrations.py::test_m04_migration_file_exists_and_no_pending_changes
+FAILED verifier/test_04_migrations.py::test_m05_migrations_run_on_empty_database
+FAILED verifier/test_05_queries_stats.py::test_q01_list_query_count_at_most_4
+FAILED verifier/test_05_queries_stats.py::test_q02_detail_query_count_at_most_2
+FAILED verifier/test_05_queries_stats.py::test_q03_monthly_report_is_one_grouped_aggregate
+FAILED verifier/test_05_queries_stats.py::test_q05_floor_summary_equals_active_only_database_aggregate
+FAILED verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking
+======================= 19 failed, 14 passed in 33.81s ========================

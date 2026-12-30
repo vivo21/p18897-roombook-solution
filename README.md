@@ -1,53 +1,89 @@
-# RoomBook 会议室预约 · 重构迁移题包（做题者工作区）
+# RoomBook 重构迁移 · solution / 判分包
 
-> ClawHunt 18897 原签约题包：共享会议室预约系统从 608 行函数视图 + 原生 SQL + 字符串状态迁到 Django 5.1 服务层 + ORM + TextChoices（含可逆 0002 数据迁移与数据库级并发冲突保证），verifier 5 文件 33 例。
+> ClawHunt 18897 原签约题包（bid 109995）：共享会议室预约系统从 608 行函数视图 + 原生 SQL + 字符串状态迁到 Django 5.1 服务层 + ORM + TextChoices；可逆 0002 枚举迁移；数据库级并发保证；verifier 5 文件 33 例；参考解与第二实现均 33/33，基线 14/33，三类反例被拦。
 
-本仓库是**做题者工作区**，只包含初始工程（基线）、题面、3 轮参考轨迹、种子脚本与 33 例 verifier；**不含参考解、第二实现或反例答案**。参考补丁、第二实现、证据与独立复核在单独的 solution 判分包仓库。
+本仓库是**买家/审核方判分包**，与做题者工作区仓库 `vivo21/p18897-roombook-workspace` 物理分离。工作区只含基线（16 个 Python 源文件）、TASK、3 轮轨迹、seed 与 verifier；本仓库含参考补丁、第二实现、反例分支、证据与独立复核。
+
+## 固定提交（git rev-parse）
+
+| 分支 | commit | 用途 |
+|---|---|---|
+| `solution`（默认） | 本 README 所在 commit；HEAD 见仓库首页 | 基线树 + 补丁 + 证据 + 文档 + verifier |
+| `solution-ref` | `35e6652822e40e4cd35e51a5f1765494da048610` | 参考解：`transaction.atomic()` + Room 行锁 `select_for_update()` + 部分唯一索引 `uniq_active_room_start` |
+| `alt-ref` | `1cc44cbe172d3b3f3c4eda7122366b273e5f3051` | 第二实现：PostgreSQL 排他约束 `EXCLUDE USING gist (room_id WITH =, tstzrange(start_at,end_at,'[)') WITH &&) WHERE status='active'`（`btree_gist`） |
+| `evade-raw-sql` | `4db7f7878246b7a934ca201de90d93bbb30700af` | 反例 1：原生 SQL 从视图挪到 `services/booking.py` |
+| `evade-no-constraint` | `f7bf6a97e5d9c9ea3d9782be6783eca2ad15ef58` | 反例 2：去约束 + 先查后插无行锁 |
+| `evade-empty-reverse` | `7290a53968da54a3c278c4436f05fec4aa953585` | 反例 3：0002 逆向 `RunPython.noop` |
+
+做题者工作区固定 commit：`vivo21/p18897-roombook-workspace` 的 `solver` = `9d8ca5821d9c5712003487462b29988236e5baf6`。
 
 ## 目录
 
 ```
-TASK.md                    题目说明（环境、HTTP 契约、验收要求、基线缺陷、判分）
+TASK.md                    题目说明（与工作区同一份）
 trajectory.md              3 轮参考求解轨迹（合成，含实测数字）
-SOURCES.md                 来源与授权、第三方依赖许可证
-requirements.txt           锁定依赖（Django 5.1.15 / psycopg 3.3.11 / pytest 9.2.0）
-LICENSE                    原创代码与题面授权
-manage.py                  Django 入口
-roombook/                  Django project（settings/urls/wsgi/asgi）
-booking/                   Django app（基线：函数视图 + 原生 SQL + 字符串状态）
-  models.py                Floor/Room/Employee/Booking（status 为 CharField，无 choices）
-  views.py                 608 行函数视图（基线缺陷 D1–D8）
-  urls.py / middleware.py / services/notify.py / templates/ / migrations/0001_initial.py
-scripts/seed.py            确定性种子（SEED=20261224，2 楼层/18 会议室/40 员工/300 预约，25 条 legacy_done）
+SOURCES.md / LICENSE       来源、授权、第三方许可证
+README.md / EVIDENCE.md / SELF-CHECK.md / INDEPENDENT_REVIEW.md
+requirements.txt           锁定依赖
+roombook/ + booking/       默认分支为基线树；各分支为对应实现
+scripts/seed.py            SEED=20261224，2 楼层/18 会议室/40 员工/300 预约（25 条 legacy_done 组）
 verifier/                  5 个测试文件 33 例 + conftest/support/prepare_db/run.sh
-vendor/wheels/             离线依赖轮子（cp313 win_amd64）+ 许可证
-MANIFEST.sha256            本仓库受控文件哈希
+solution/refactor.patch   基线 → solution-ref 的参考补丁（只改 booking/）
+alt/fix.patch             基线 → alt-ref 的第二实现补丁（只改 booking/）
+evidence/runs/             六分支匿名克隆后的 verifier 原始输出（附每份 .sha.txt）
+evidence/metrics_*.json    参考解/第二实现的查询数、统计、并发实测 JSON
+evidence/migration_metrics_*.json  300 条预约迁移前向/逆向/再前向实测 JSON
+evidence/evasion/*.patch   三类反例相对参考解的补丁
+evidence/install_offline_versions.txt  全新 venv 离线安装 + 版本 + 重跑日志
+evidence/branches.txt      固定 commit 清单
+evidence/anonymous_access.txt  匿名读取检查
+evidence/tools/            指标采集脚本（metrics.py / migration_metrics.py）
+vendor/wheels/             离线依赖轮子 + 许可证
+MANIFEST.sha256            本分支受控文件哈希
 ```
 
-初始工程共 **16 个 Python 源文件**（含包 `__init__.py` 与 `scripts/seed.py`）。参考解为 **20 个 Python 源文件**（基线 16 个 + `booking/forms.py`、`booking/services/booking.py`、`booking/services/reporting.py`、`booking/migrations/0002_status_enum.py`）。
+## 判分结果一览（来自 `evidence/runs/`）
 
-## 运行
+| 样本 | 结果 |
+|---|---|
+| 工作区基线 `solver` | 19 failed / 14 passed（行为等价 12 例 + c05 + q04 通过） |
+| `solution-ref` | 33 passed |
+| `alt-ref` | 33 passed |
+| `evade-raw-sql` | 1 failed / 32 passed（s01） |
+| `evade-no-constraint` | 5 failed / 28 passed（c01–c04、q06） |
+| `evade-empty-reverse` | 2 failed / 31 passed（m02、m03） |
+
+关键实测（`evidence/metrics_solution_ref.json` 与 `migration_metrics_solution_ref.json`，alt-ref 相同）：
+
+- 300 条预约：0001 + seed → `active=215, canceled=60, legacy_done=25`；0002 前向 → `active=215, done=25, canceled=60`（done 的 25 个 id 与 legacy_done 完全一致）；逆向 300 行逐行恢复；再次前向与第一次完全相同；`makemigrations --check` 输出 `No changes detected`；空库 `migrate` 应用 0001+0002 且 0 行。
+- 查询：列表 2 条 SQL（≤4）、详情 1 条（≤2）、月报 1 条含 GROUP BY 的聚合。
+- 并发：8 个同房间同时段 HTTP 创建 → `[302, 409×7]`，落库 1 条；数据库双连接测试中第二条 INSERT 被阻塞。
+- 统计：只计 active；取消 120 分钟预约后 F2 占用分钟 8700→8580；F1 `[103 预约, 7290 分钟]`、F2 `[112, 8700]` 与独立 active-only SQL 完全相等。
+
+## 如何复验
 
 ```bash
-python -m venv .venv
+# 环境（离线）
+py -3.13 -m venv .venv
 .venv/Scripts/python -m pip install --no-index --find-links vendor/wheels -r requirements.txt
-export ROOMBOOK_DB_NAME=roombook
-createdb -h 127.0.0.1 -p 5433 -U postgres roombook
-python manage.py migrate
-python scripts/seed.py
-python manage.py runserver 0.0.0.0:8090
-```
 
-判分（Git Bash）：
-
-```bash
+# 切到任一分支持续复验（Git Bash）
+git clone --branch solution-ref --single-branch https://github.com/vivo21/p18897-roombook-solution.git
+cd p18897-roombook-solution
 PYTHON=/path/to/.venv/Scripts/python bash verifier/run.sh
 ```
 
-基线预期：`19 failed, 14 passed`（行为等价 12 例通过，c05 与 q04 通过，其余全失败）。
+判分器不 import `booking.views` 或参考业务函数：它通过 Django test client 走 HTTP、用 AST/正则做静态检查、用 psycopg 直连 PostgreSQL 验证迁移与数据库约束。`verifier/run.sh` 用 `-p no:django` 禁用 pytest-django 的测试库生命周期，自行准备 `roombook_verify`（可通过 `ROOMBOOK_VERIFY_DB` 改名）。
 
-## 分支与交付
+参考补丁应用（在基线工作区全新克隆中）：
 
-- 本仓库默认分支 `solver`：纯基线工作区，无任何答案分支或答案文件。
-- 参考解 / 第二实现 / 反例与全部证据见 `vivo21/p18897-roombook-solution`。
-- 固定 commit 与证据路径见 solution 仓 `README.md`、`EVIDENCE.md` 与消息回复。
+```bash
+git apply solution/refactor.patch   # 或 alt/fix.patch
+```
+
+## 复验注意
+
+- `verifier/test_04_migrations.py` 会在本机 PostgreSQL 创建 `roombook_ver_m01..m05` 等临时库；`run.sh` 会重建 `roombook_verify`。请确保 5433 端口 PG 17.6 可用并允许创建数据库。
+- 离线 wheel 为 cp313 win_amd64；Linux 审核环境请用 pip 安装 `requirements.txt`（版本锁定）或自行准备 Linux 的 psycopg-binary 轮子。
+- 独立设计复核是**独立 AI 复核**（`INDEPENDENT_REVIEW.md`），不是真人签字/人工验收；如平台要求真人签字需另行安排。
+- 本题包替换的是原 GrantBook 交付（旧 solution 仓 `p18897-grantbook-*` 保持不动，仅作历史记录）。

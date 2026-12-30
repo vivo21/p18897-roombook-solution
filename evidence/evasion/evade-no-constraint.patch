@@ -1,0 +1,76 @@
+diff --git a/booking/migrations/0002_status_enum.py b/booking/migrations/0002_status_enum.py
+index 565c1b6..6ecc935 100644
+--- a/booking/migrations/0002_status_enum.py
++++ b/booking/migrations/0002_status_enum.py
+@@ -35,13 +35,5 @@ class Migration(migrations.Migration):
+                 max_length=16,
+             ),
+         ),
+-        migrations.AddConstraint(
+-            model_name="booking",
+-            constraint=models.UniqueConstraint(
+-                condition=models.Q(("status", "active")),
+-                fields=("room", "start_at"),
+-                name="uniq_active_room_start",
+-            ),
+-        ),
+         migrations.RunPython(forward_status, backward_status),
+     ]
+diff --git a/booking/models.py b/booking/models.py
+index 3bad185..e6a4311 100644
+--- a/booking/models.py
++++ b/booking/models.py
+@@ -61,13 +61,6 @@ class Booking(models.Model):
+ 
+     class Meta:
+         ordering = ["start_at", "id"]
+-        constraints = [
+-            models.UniqueConstraint(
+-                condition=models.Q(("status", "active")),
+-                fields=("room", "start_at"),
+-                name="uniq_active_room_start",
+-            ),
+-        ]
+         indexes = [
+             models.Index(fields=["room", "start_at"], name="booking_room_start_idx"),
+             models.Index(fields=["status"], name="booking_status_idx"),
+diff --git a/booking/services/booking.py b/booking/services/booking.py
+index 228a662..084883f 100644
+--- a/booking/services/booking.py
++++ b/booking/services/booking.py
+@@ -112,22 +112,19 @@ def _first_conflict(room_id, start_at, end_at):
+ 
+ 
+ def create_booking(payload):
+-    try:
+-        with transaction.atomic():
+-            Room.objects.select_for_update().get(pk=payload.room.id)
+-            if _first_conflict(payload.room.id, payload.start_at, payload.end_at) is not None:
+-                return None, 409
+-            booking = Booking.objects.create(
+-                title=payload.title,
+-                room=payload.room,
+-                employee=payload.employee,
+-                start_at=payload.start_at,
+-                end_at=payload.end_at,
+-                status=Booking.Status.ACTIVE,
+-            )
+-            return booking, 201
+-    except IntegrityError:
+-        return None, 409
++    """Evasion sample: check-then-insert with no lock and no DB constraint."""
++    with transaction.atomic():
++        if _first_conflict(payload.room.id, payload.start_at, payload.end_at) is not None:
++            return None, 409
++        booking = Booking.objects.create(
++            title=payload.title,
++            room=payload.room,
++            employee=payload.employee,
++            start_at=payload.start_at,
++            end_at=payload.end_at,
++            status=Booking.Status.ACTIVE,
++        )
++        return booking, 201
+ 
+ 
+ def cancel_booking(booking_id):

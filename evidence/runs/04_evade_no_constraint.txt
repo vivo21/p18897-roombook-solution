@@ -1,0 +1,151 @@
+recreated roombook_verify
+Operations to perform:
+  Apply all migrations: booking
+Running migrations:
+  Applying booking.0001_initial... OK
+  Applying booking.0002_status_enum... OK
+{"bookings_total": 300, "employees": 40, "floors": 2, "legacy_done_group_total": 25, "local_zone": "Asia/Shanghai", "migration_0002_applied": true, "rooms": 18, "seed": 20261224, "status_counts": {"active": 215, "canceled": 60, "done": 25, "legacy_done": 0}}
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe
+rootdir: D:\ClawHunt\deliverables\p18897-roombook-clones\04_evade_no_constraint
+collecting ... collected 33 items
+
+verifier/test_01_equivalence.py::test_e01_rooms_list_has_18_rooms_and_2_floors PASSED
+verifier/test_01_equivalence.py::test_e02_rooms_floor_filter_returns_nine_rooms PASSED
+verifier/test_01_equivalence.py::test_e03_bookings_list_page1_total_and_order PASSED
+verifier/test_01_equivalence.py::test_e04_bookings_room_filter_page2_and_status_filter PASSED
+verifier/test_01_equivalence.py::test_e05_booking_detail_key_fields PASSED
+verifier/test_01_equivalence.py::test_e06_create_valid_booking_redirects_to_detail PASSED
+verifier/test_01_equivalence.py::test_e07_create_overlapping_active_booking_returns_409 PASSED
+verifier/test_01_equivalence.py::test_e08_cancel_active_booking PASSED
+verifier/test_01_equivalence.py::test_e09_invalid_duration_returns_422 PASSED
+verifier/test_01_equivalence.py::test_e10_reports_month_page_structure PASSED
+verifier/test_01_equivalence.py::test_e11_unknown_booking_returns_404 PASSED
+verifier/test_01_equivalence.py::test_e12_canceled_filter_and_missing_title PASSED
+verifier/test_02_structure.py::test_s01_views_and_services_contain_no_raw_sql PASSED
+verifier/test_02_structure.py::test_s02_longest_function_at_most_40_lines PASSED
+verifier/test_02_structure.py::test_s03_business_logic_lives_in_services_booking PASSED
+verifier/test_02_structure.py::test_s04_status_uses_textchoices PASSED
+verifier/test_02_structure.py::test_s05_no_bare_string_status_comparison PASSED
+verifier/test_03_constraints.py::test_c01_same_room_same_slot_is_rejected_by_database FAILED
+verifier/test_03_constraints.py::test_c02_canceled_booking_frees_the_slot_at_database_level FAILED
+verifier/test_03_constraints.py::test_c03_cross_room_same_slot_does_not_conflict FAILED
+verifier/test_03_constraints.py::test_c04_adjacent_booking_does_not_conflict FAILED
+verifier/test_03_constraints.py::test_c05_invalid_duration_returns_422 PASSED
+verifier/test_04_migrations.py::test_m01_forward_maps_legacy_done_to_done_with_same_counts PASSED
+verifier/test_04_migrations.py::test_m02_reverse_restores_every_row PASSED
+verifier/test_04_migrations.py::test_m03_forward_reverse_forward_is_stable PASSED
+verifier/test_04_migrations.py::test_m04_migration_file_exists_and_no_pending_changes PASSED
+verifier/test_04_migrations.py::test_m05_migrations_run_on_empty_database PASSED
+verifier/test_05_queries_stats.py::test_q01_list_query_count_at_most_4 PASSED
+verifier/test_05_queries_stats.py::test_q02_detail_query_count_at_most_2 PASSED
+verifier/test_05_queries_stats.py::test_q03_monthly_report_is_one_grouped_aggregate PASSED
+verifier/test_05_queries_stats.py::test_q04_canceled_booking_is_not_counted_in_occupancy PASSED
+verifier/test_05_queries_stats.py::test_q05_floor_summary_equals_active_only_database_aggregate PASSED
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking FAILED
+
+================================== FAILURES ===================================
+____________ test_c01_same_room_same_slot_is_rejected_by_database _____________
+
+    def test_c01_same_room_same_slot_is_rejected_by_database():
+        _cleanup()
+        conn = pg_connect()
+        try:
+            _insert(conn, PREFIX + "c01-A", 1, _dt(10, 10), _dt(10, 11))
+>           with pytest.raises(pg_errors.IntegrityError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE IntegrityError
+
+verifier\test_03_constraints.py:42: Failed
+_________ test_c02_canceled_booking_frees_the_slot_at_database_level __________
+
+    def test_c02_canceled_booking_frees_the_slot_at_database_level():
+        _cleanup()
+        conn = pg_connect()
+        try:
+            _insert(conn, PREFIX + "c02-A", 1, _dt(11, 10), _dt(11, 11))
+>           with pytest.raises(pg_errors.IntegrityError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE IntegrityError
+
+verifier\test_03_constraints.py:54: Failed
+_______________ test_c03_cross_room_same_slot_does_not_conflict _______________
+
+    def test_c03_cross_room_same_slot_does_not_conflict():
+        _cleanup()
+        conn = pg_connect()
+        try:
+            _insert(conn, PREFIX + "c03-A", 1, _dt(12, 10), _dt(12, 11))
+>           with pytest.raises(pg_errors.IntegrityError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE IntegrityError
+
+verifier\test_03_constraints.py:77: Failed
+_________________ test_c04_adjacent_booking_does_not_conflict _________________
+
+    def test_c04_adjacent_booking_does_not_conflict():
+        _cleanup()
+        conn = pg_connect()
+        try:
+            _insert(conn, PREFIX + "c04-A", 1, _dt(13, 10), _dt(13, 11))
+>           with pytest.raises(pg_errors.IntegrityError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE IntegrityError
+
+verifier\test_03_constraints.py:96: Failed
+__________ test_q06_concurrent_same_slot_creates_exactly_one_booking __________
+
+    def test_q06_concurrent_same_slot_creates_exactly_one_booking():
+        _cleanup(CONCURRENCY_PREFIX)
+        slot_start = datetime(2027, 6, 1, 10, 0, tzinfo=LOCAL_ZONE)
+        slot_end = datetime(2027, 6, 1, 11, 0, tzinfo=LOCAL_ZONE)
+    
+        # Part A (deterministic): connection A inserts an uncommitted active row;
+        # connection B must block on the database guarantee and fail after A commits.
+        conn_a = psycopg.connect(**dsn(db_name()), autocommit=False)
+        outcome = {}
+    
+        def worker_b():
+            conn_b = psycopg.connect(**dsn(db_name()), autocommit=False)
+            try:
+                with conn_b.cursor() as cur:
+                    cur.execute("SET statement_timeout = '5000'")
+                    cur.execute(
+                        "INSERT INTO booking_booking "
+                        "(title, room_id, employee_id, start_at, end_at, status, created_at) "
+                        "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                        [
+                            CONCURRENCY_PREFIX + "db-B", 1, 2, slot_start, slot_end,
+                            "active", datetime.now(dt_timezone.utc),
+                        ],
+                    )
+                conn_b.commit()
+                outcome["result"] = "inserted"
+            except Exception as exc:  # noqa: BLE001
+                conn_b.rollback()
+                outcome["result"] = type(exc).__name__
+                outcome["integrity"] = isinstance(exc, pg_errors.IntegrityError)
+            finally:
+                conn_b.close()
+    
+        thread = None
+        try:
+            _insert_raw(conn_a, CONCURRENCY_PREFIX + "db-A", 1, 1, slot_start, slot_end)
+            thread = threading.Thread(target=worker_b, daemon=True)
+            thread.start()
+            time.sleep(0.5)
+            blocked = thread.is_alive()
+            conn_a.commit()
+            thread.join(10)
+>           assert blocked, "second insert completed while the first was uncommitted (no DB guarantee)"
+E           AssertionError: second insert completed while the first was uncommitted (no DB guarantee)
+E           assert False
+
+verifier\test_05_queries_stats.py:191: AssertionError
+=========================== short test summary info ===========================
+FAILED verifier/test_03_constraints.py::test_c01_same_room_same_slot_is_rejected_by_database
+FAILED verifier/test_03_constraints.py::test_c02_canceled_booking_frees_the_slot_at_database_level
+FAILED verifier/test_03_constraints.py::test_c03_cross_room_same_slot_does_not_conflict
+FAILED verifier/test_03_constraints.py::test_c04_adjacent_booking_does_not_conflict
+FAILED verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking
+======================== 5 failed, 28 passed in 22.87s ========================
