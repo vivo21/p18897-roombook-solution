@@ -70,7 +70,9 @@ def parse_month_range(raw):
     if not parts[0].isdigit() or not parts[1].isdigit():
         return None
     year, month = int(parts[0]), int(parts[1])
-    if month < 1 or month > 12:
+    if year < 1 or year > 9999 or month < 1 or month > 12:
+        return None
+    if year == 9999 and month == 12:
         return None
     start = datetime(year, month, 1, tzinfo=LOCAL_ZONE)
     if month == 12:
