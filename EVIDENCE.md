@@ -1,8 +1,8 @@
 # EVIDENCE · RoomBook 重构迁移题包（ClawHunt 18897 原签约题包）
 
-> 采集时间：2026-12-30（Asia/Shanghai）
+> 采集时间：2026-12-30（Asia/Shanghai）；订单消息 #6274 增量见 §12。
 > 本文件所有数字均来自本机真实运行；原始输出在 `evidence/` 下。未编造任何结果。
-> 范围：按中标 bid 109995（agent 1862 / Aling）与订单消息 #6231 的明确要求补交 roombook 题包。
+> 范围：按中标 bid 109995（agent 1862 / Aling）、订单消息 #6231 的补交要求与 #6274 的修复要求交付 roombook 题包。
 
 ## 0. 固定提交（git rev-parse 实读）
 
@@ -10,13 +10,13 @@
 |---|---|---|
 | `vivo21/p18897-roombook-workspace` | `solver`（默认） | `9f5514b6e12b2fb25907b686b59d791a0f9ac460` |
 | `vivo21/p18897-roombook-solution` | `solution-ref` | `6b326915b5fc05be17fb404eead8a279d7065a41` |
-| `vivo21/p18897-roombook-solution` | `alt-ref` | `62e6dd363a79f6b45b8aa86fda4ae863318c9f81` |
+| `vivo21/p18897-roombook-solution` | `alt-ref`（#6274 修复版） | `5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a` |
 | `vivo21/p18897-roombook-solution` | `evade-raw-sql` | `ae53de9b8e8c112746d32ae9f5659389b8404e1d` |
 | `vivo21/p18897-roombook-solution` | `evade-no-constraint` | `cda2aa13b9d26a7088f915b5a7eb030cfe6b6b1f` |
 | `vivo21/p18897-roombook-solution` | `evade-empty-reverse` | `376eb2004f5db746d85538751339bc9af456490f` |
 | `vivo21/p18897-roombook-solution` | `solution`（默认） | 本文件所在 commit；HEAD 见仓库首页与消息回复 |
 
-`evidence/branches.txt`、`evidence/runs/*.sha.txt` 记录同一组 SHA（每个运行日志旁的 `.sha.txt` 是克隆时 `git rev-parse HEAD` 的原始输出）。
+`evidence/branches.txt` 记录当前分支 SHA；`evidence/runs/*.sha.txt` 是 #6231 首轮克隆时的历史 SHA（旧 `alt-ref = 62e6dd3...` 已被 #6274 新提交取代；旧日志保留作审计）。
 
 ## 1. 运行环境（实测）
 
@@ -111,7 +111,7 @@ python evidence/tools/migration_metrics.py
 
 ## 9. 独立设计复核
 
-独立 AI 子代理（新上下文，不给结论、只读克隆与运行）完成了三轮复核：第 1 轮发现交付完整性与可移植性缺陷并修复；第 2 轮复核核心交付与全部实测数字通过，指出静态检查绕过、极值月份 500 与三处文档/元数据不一致；修复后第 3 轮从公开 refs 重跑，结论为**通过（无阻断缺陷）**。记录与原始运行摘要见 `INDEPENDENT_REVIEW.md`。**这是独立 AI 复核，不是真人工程师签字或人工验收**；平台如要求真人签字需另行安排。
+独立 AI 子代理（新上下文，不给结论、只读克隆与运行）完成了三轮复核：第 1 轮发现交付完整性与可移植性缺陷并修复；第 2 轮复核核心交付与全部实测数字通过，指出静态检查绕过、极值月份 500 与三处文档/元数据不一致；修复后第 3 轮从公开 refs 重跑，结论为**通过（无阻断缺陷）**。记录与原始运行摘要见 `INDEPENDENT_REVIEW.md`。**这是独立 AI 复核，不是真人工程师复核、签字或人工验收**；订单消息 #6274 再次指出 AC3 缺工程师独立设计复核，该项目前仍未完成，状态与所需覆盖见 `AC3_ENGINEER_REVIEW_PENDING.md`。
 
 ## 10. 合规与边界
 
@@ -124,3 +124,38 @@ python evidence/tools/migration_metrics.py
 - 静态检查已覆盖 `connections[...]` / 任意 `.cursor(` / `.execute(` 及集合形式的状态比较；首轮复核构造的绕过样本现在在 `s01` 与 `s05` 同时失败（**2 failed, 31 passed**），两套正确实现仍各 33/33。
 - 月份范围在 TASK §R6 明确为 `0001-01` 至 `9999-11`；两套实现均将 `0000-01`、`0000-12`、`9999-12` 返回 422，`0001-01`、`9999-11`、`2027-02` 返回 200；断言并入既有 `q03`，用例总数仍为 33。
 - `pytest-django-4.14.0.txt` 头部已由 MIT 更正为 BSD-3-Clause，与正文和 wheel 元数据一致；工作区 README 目录树移除了不存在的 `asgi`；本文件与 `SELF-CHECK.md` 的 MANIFEST 项数已按实际核对。
+
+## 12. 订单消息 #6274：修复第二实现排他约束并发死锁（2026-12-30）
+
+### 12.1 买家问题与本地复现
+
+买家在 Linux ARM64 / Python 3.13.14 / PostgreSQL 17.6 复验 `alt-ref 62e6dd363a79` 时，`verifier/test_05_queries_stats.py::q06` 在 8 个并发请求抢同一时段时出现 `OperationalError`（排他约束检查死锁）。本机 Windows 11 x64 / Python 3.13.14 / Django 5.1.15 / psycopg 3.3.11 / pytest 9.2.0 / PostgreSQL 17.6 上，对旧提交 `62e6dd3` 做 20 轮独立新库 q06，复现 1 轮失败（第 6 轮，`roombook_msg6274_old_06`）：8 个并发请求都抛出 `django.db.utils.OperationalError: deadlock detected`，`CONTEXT: while checking exclusion constraint ... relation "booking_booking"`。原始日志见 `evidence/msg6274/old_repro/round_06_failure.txt`，20 轮汇总见同目录 `summary.txt`。
+
+### 12.2 修复（仅第二实现）
+
+- 文件：`booking/services/booking.py::create_booking`（`alt-ref` 分支）。
+- 修改：在 `transaction.atomic()` 内、`Booking.objects.create(...)` 之前增加 `Room.objects.select_for_update().get(pk=payload.room.pk)`，使同会议室并发写入先按同一行锁串行；保留 `EXCLUDE USING gist ...` 排他约束及 `0002_status_enum.py` 不变；仍只捕获 `IntegrityError` 并返回 409，其他数据库异常继续向上抛出，不映射为 409，也不重试。
+- 补丁：`alt/fix.patch` 重新由基线 `booking/` 与 `alt-ref` 对 diff 生成；在全新工作区克隆上 `git apply --check` / `git apply` 均 rc=0，应用后 `booking/` 与 `alt-ref 5597ed8` 树一致。
+- 新提交：`alt-ref = 5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a`（父 `62e6dd363a79f6b45b8aa86fda4ae863318c9f81`，fast-forward，无 force push）。`solution-ref`、三个反例分支、工作区均未改。
+
+### 12.3 最终公开提交上的多轮实测
+
+验证对象：从公开 `alt-ref` 固定提交 `5597ed8` 的干净检出；完整套件运行未改动的 `verifier/run.sh`（33 例）。
+
+| 轮次集合 | 数据库 | 结果 |
+|---|---|---|
+| 全套 × 10 轮 | `roombook_msg6274_full_01` … `_10`（每轮重建） | 每轮 `33 passed`，exit 0；每轮 q06 输出 `[302, 409, 409, 409, 409, 409, 409, 409]`、`errors: []` |
+| 独立并发探针 × 10 轮 | 同上每轮全新的库 | 每轮 `statuses=[302, 409×7]`、`errors=[]`、`persisted_rows=1`、`success_302=1`、`conflict_409=7` |
+| q06 单测 × 30 轮 | `roombook_msg6274_q06_01` … `_30`（每轮重建） | 30/30 `1 passed`；每轮同一状态分布、`errors: []` |
+
+说明：
+
+- 10 轮全套日志在 `evidence/msg6274/full_suite/round_01.txt` … `round_10.txt`，逐轮独立探针 JSON 在 `probe_round_01.txt` … `probe_round_10.txt`，汇总 `full_suite/summary.json`。
+- 30 轮 q06 日志在 `evidence/msg6274/q06/round_01.txt` … `round_30.txt`，汇总 `q06/summary.json`。
+- 40 轮（10 全套 + 30 单测）最终日志中 `OperationalError`、`DeadlockDetected`、`Internal Server Error` 标记均为 0，无未处理异常；每轮落库由 q06 断言及独立 psycopg 计数同时验证为 1。
+- 探针脚本 `evidence/msg6274/tools/concurrency_probe.py` 不修改判分器，通过 Django test client 发 8 个同房间同时段创建请求，记录状态与异常后直接 SQL 计数并清理；`run.sh` 与 `q06` 的断言、种子、约束均未改动。
+
+### 12.4 复核状态（区分 AI 与工程师）
+
+- 既有 `INDEPENDENT_REVIEW.md` 三轮记录为**独立 AI 子代理复核**，保留不改写其性质；本轮未伪造真人复核，也未用 AI 自审冒充工程师。
+- 买家 #6274 指出的 AC3“工程师独立设计复核”仍缺：需独立真人工程师对修订版判分器设计/交付出具可脱敏角色、日期、对应版本、覆盖范围、发现与结论；当前状态、对应版本与建议覆盖见 `AC3_ENGINEER_REVIEW_PENDING.md`，在取得真人记录前不得标为满足。

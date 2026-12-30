@@ -1,4 +1,5 @@
 # Anonymous final2-clone summary (no GH_TOKEN, no Authorization; 2026-12-30)
+# HISTORICAL: this is the #6231 round. Its alt-ref 62e6dd3 is superseded by the #6274 fix (5597ed8); current multi-round results are in evidence/msg6274/.
 
 Commands: git -c credential.helper= clone --branch <branch> --single-branch https://github.com/vivo21/<repo>.git
 Each clone was run with: PYTHON=<Python 3.13.14 venv> ROOMBOOK_VERIFY_DB=roombook_verify_p18897_final2_<clone> bash verifier/run.sh

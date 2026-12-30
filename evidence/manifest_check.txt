@@ -1,4 +1,5 @@
 # MANIFEST.sha256 self-check on final2 anonymous fresh clones (2026-12-30)
+# HISTORICAL: #6231 round (solution default was 101 entries then). For #6274 see the current root MANIFEST.sha256 and evidence/msg6274/; alt-ref is 73 entries.
 ## 00_baseline_solver
 rc=0 ok=69 bad=0 missing=0
 ## 01_solution_ref

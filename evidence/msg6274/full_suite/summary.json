@@ -1,0 +1,336 @@
+{
+  "generated_at": "2026-12-30T10:46:35.726694",
+  "expected_alt_ref": "5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a",
+  "rounds": [
+    {
+      "round": 1,
+      "db": "roombook_msg6274_full_01",
+      "head": "5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a",
+      "head_expected": true,
+      "run_rc": 0,
+      "suite_ok": true,
+      "q06_statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "q06_errors": "[]",
+      "operational_or_500_markers": 0,
+      "probe_ok": true,
+      "probe": {
+        "db": "roombook_msg6274_full_01",
+        "statuses": [
+          302,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "errors": [],
+        "success_302": 1,
+        "conflict_409": 7,
+        "persisted_rows": 1,
+        "persisted_titles": [
+          "MSG6274_PROBE_8"
+        ],
+        "threads_alive_after_join": 0
+      }
+    },
+    {
+      "round": 2,
+      "db": "roombook_msg6274_full_02",
+      "head": "5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a",
+      "head_expected": true,
+      "run_rc": 0,
+      "suite_ok": true,
+      "q06_statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "q06_errors": "[]",
+      "operational_or_500_markers": 0,
+      "probe_ok": true,
+      "probe": {
+        "db": "roombook_msg6274_full_02",
+        "statuses": [
+          302,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "errors": [],
+        "success_302": 1,
+        "conflict_409": 7,
+        "persisted_rows": 1,
+        "persisted_titles": [
+          "MSG6274_PROBE_8"
+        ],
+        "threads_alive_after_join": 0
+      }
+    },
+    {
+      "round": 3,
+      "db": "roombook_msg6274_full_03",
+      "head": "5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a",
+      "head_expected": true,
+      "run_rc": 0,
+      "suite_ok": true,
+      "q06_statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "q06_errors": "[]",
+      "operational_or_500_markers": 0,
+      "probe_ok": true,
+      "probe": {
+        "db": "roombook_msg6274_full_03",
+        "statuses": [
+          302,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "errors": [],
+        "success_302": 1,
+        "conflict_409": 7,
+        "persisted_rows": 1,
+        "persisted_titles": [
+          "MSG6274_PROBE_8"
+        ],
+        "threads_alive_after_join": 0
+      }
+    },
+    {
+      "round": 4,
+      "db": "roombook_msg6274_full_04",
+      "head": "5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a",
+      "head_expected": true,
+      "run_rc": 0,
+      "suite_ok": true,
+      "q06_statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "q06_errors": "[]",
+      "operational_or_500_markers": 0,
+      "probe_ok": true,
+      "probe": {
+        "db": "roombook_msg6274_full_04",
+        "statuses": [
+          302,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "errors": [],
+        "success_302": 1,
+        "conflict_409": 7,
+        "persisted_rows": 1,
+        "persisted_titles": [
+          "MSG6274_PROBE_8"
+        ],
+        "threads_alive_after_join": 0
+      }
+    },
+    {
+      "round": 5,
+      "db": "roombook_msg6274_full_05",
+      "head": "5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a",
+      "head_expected": true,
+      "run_rc": 0,
+      "suite_ok": true,
+      "q06_statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "q06_errors": "[]",
+      "operational_or_500_markers": 0,
+      "probe_ok": true,
+      "probe": {
+        "db": "roombook_msg6274_full_05",
+        "statuses": [
+          302,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "errors": [],
+        "success_302": 1,
+        "conflict_409": 7,
+        "persisted_rows": 1,
+        "persisted_titles": [
+          "MSG6274_PROBE_8"
+        ],
+        "threads_alive_after_join": 0
+      }
+    },
+    {
+      "round": 6,
+      "db": "roombook_msg6274_full_06",
+      "head": "5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a",
+      "head_expected": true,
+      "run_rc": 0,
+      "suite_ok": true,
+      "q06_statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "q06_errors": "[]",
+      "operational_or_500_markers": 0,
+      "probe_ok": true,
+      "probe": {
+        "db": "roombook_msg6274_full_06",
+        "statuses": [
+          302,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "errors": [],
+        "success_302": 1,
+        "conflict_409": 7,
+        "persisted_rows": 1,
+        "persisted_titles": [
+          "MSG6274_PROBE_8"
+        ],
+        "threads_alive_after_join": 0
+      }
+    },
+    {
+      "round": 7,
+      "db": "roombook_msg6274_full_07",
+      "head": "5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a",
+      "head_expected": true,
+      "run_rc": 0,
+      "suite_ok": true,
+      "q06_statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "q06_errors": "[]",
+      "operational_or_500_markers": 0,
+      "probe_ok": true,
+      "probe": {
+        "db": "roombook_msg6274_full_07",
+        "statuses": [
+          302,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "errors": [],
+        "success_302": 1,
+        "conflict_409": 7,
+        "persisted_rows": 1,
+        "persisted_titles": [
+          "MSG6274_PROBE_8"
+        ],
+        "threads_alive_after_join": 0
+      }
+    },
+    {
+      "round": 8,
+      "db": "roombook_msg6274_full_08",
+      "head": "5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a",
+      "head_expected": true,
+      "run_rc": 0,
+      "suite_ok": true,
+      "q06_statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "q06_errors": "[]",
+      "operational_or_500_markers": 0,
+      "probe_ok": true,
+      "probe": {
+        "db": "roombook_msg6274_full_08",
+        "statuses": [
+          302,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "errors": [],
+        "success_302": 1,
+        "conflict_409": 7,
+        "persisted_rows": 1,
+        "persisted_titles": [
+          "MSG6274_PROBE_8"
+        ],
+        "threads_alive_after_join": 0
+      }
+    },
+    {
+      "round": 9,
+      "db": "roombook_msg6274_full_09",
+      "head": "5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a",
+      "head_expected": true,
+      "run_rc": 0,
+      "suite_ok": true,
+      "q06_statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "q06_errors": "[]",
+      "operational_or_500_markers": 0,
+      "probe_ok": true,
+      "probe": {
+        "db": "roombook_msg6274_full_09",
+        "statuses": [
+          302,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "errors": [],
+        "success_302": 1,
+        "conflict_409": 7,
+        "persisted_rows": 1,
+        "persisted_titles": [
+          "MSG6274_PROBE_7"
+        ],
+        "threads_alive_after_join": 0
+      }
+    },
+    {
+      "round": 10,
+      "db": "roombook_msg6274_full_10",
+      "head": "5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a",
+      "head_expected": true,
+      "run_rc": 0,
+      "suite_ok": true,
+      "q06_statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "q06_errors": "[]",
+      "operational_or_500_markers": 0,
+      "probe_ok": true,
+      "probe": {
+        "db": "roombook_msg6274_full_10",
+        "statuses": [
+          302,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409,
+          409
+        ],
+        "errors": [],
+        "success_302": 1,
+        "conflict_409": 7,
+        "persisted_rows": 1,
+        "persisted_titles": [
+          "MSG6274_PROBE_8"
+        ],
+        "threads_alive_after_join": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,279 @@
+{
+  "generated_at": "2026-12-30T10:49:04.412640",
+  "repo": "D:\\ClawHunt\\.workbuddy\\clawhunt-workbench\\tasks\\p18897-message-6274\\_final_evidence\\base_repo",
+  "db_prefix": "roombook_msg6274_q06",
+  "rounds": 30,
+  "failed": 0,
+  "results": [
+    {
+      "round": 1,
+      "db": "roombook_msg6274_q06_01",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.94s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 2,
+      "db": "roombook_msg6274_q06_02",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 1.01s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 3,
+      "db": "roombook_msg6274_q06_03",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 1.02s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 4,
+      "db": "roombook_msg6274_q06_04",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 1.06s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 5,
+      "db": "roombook_msg6274_q06_05",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 1.13s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 6,
+      "db": "roombook_msg6274_q06_06",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.84s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 7,
+      "db": "roombook_msg6274_q06_07",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.84s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 8,
+      "db": "roombook_msg6274_q06_08",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.94s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 9,
+      "db": "roombook_msg6274_q06_09",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 1.27s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 10,
+      "db": "roombook_msg6274_q06_10",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 1.11s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 11,
+      "db": "roombook_msg6274_q06_11",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 1.25s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 12,
+      "db": "roombook_msg6274_q06_12",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.92s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 13,
+      "db": "roombook_msg6274_q06_13",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.92s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 14,
+      "db": "roombook_msg6274_q06_14",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.86s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 15,
+      "db": "roombook_msg6274_q06_15",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.84s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 16,
+      "db": "roombook_msg6274_q06_16",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.96s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 17,
+      "db": "roombook_msg6274_q06_17",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.84s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 18,
+      "db": "roombook_msg6274_q06_18",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.92s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 19,
+      "db": "roombook_msg6274_q06_19",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.93s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 20,
+      "db": "roombook_msg6274_q06_20",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.96s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 21,
+      "db": "roombook_msg6274_q06_21",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.96s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 22,
+      "db": "roombook_msg6274_q06_22",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.95s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 23,
+      "db": "roombook_msg6274_q06_23",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.95s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 24,
+      "db": "roombook_msg6274_q06_24",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.95s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 25,
+      "db": "roombook_msg6274_q06_25",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.84s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 26,
+      "db": "roombook_msg6274_q06_26",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.95s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 27,
+      "db": "roombook_msg6274_q06_27",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.84s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 28,
+      "db": "roombook_msg6274_q06_28",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 1.04s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 29,
+      "db": "roombook_msg6274_q06_29",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.93s ==============================\n\n[rc=0]"
+    },
+    {
+      "round": 30,
+      "db": "roombook_msg6274_q06_30",
+      "ok": true,
+      "statuses": "[302, 409, 409, 409, 409, 409, 409, 409]",
+      "errors": "[]",
+      "operational_or_500_markers": 0,
+      "tail": "PASSED\n\n============================== 1 passed in 0.91s ==============================\n\n[rc=0]"
+    }
+  ]
+}

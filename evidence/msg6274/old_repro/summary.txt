@@ -1,0 +1,201 @@
+# pre-fix alt-ref q06 fresh-DB repetitions, 2026-12-30T10:29:08.879264
+
+round 01 db=roombook_msg6274_old_01 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.84s ==============================
+
+[rc=0]
+
+round 02 db=roombook_msg6274_old_02 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.94s ==============================
+
+[rc=0]
+
+round 03 db=roombook_msg6274_old_03 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 1.12s ==============================
+
+[rc=0]
+
+round 04 db=roombook_msg6274_old_04 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.93s ==============================
+
+[rc=0]
+
+round 05 db=roombook_msg6274_old_05 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.83s ==============================
+
+[rc=0]
+
+round 06 db=roombook_msg6274_old_06 rc_ok=False
+Process 22308 waits for ShareLock on transaction 2420241; blocked by process 11148.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,71) in relation "booking_booking"
+=========================== short test summary info ===========================
+FAILED verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking
+============================== 1 failed in 8.09s ==============================
+
+[rc=1]
+
+round 07 db=roombook_msg6274_old_07 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.94s ==============================
+
+[rc=0]
+
+round 08 db=roombook_msg6274_old_08 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 1.04s ==============================
+
+[rc=0]
+
+round 09 db=roombook_msg6274_old_09 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 1.04s ==============================
+
+[rc=0]
+
+round 10 db=roombook_msg6274_old_10 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 1.02s ==============================
+
+[rc=0]
+
+round 11 db=roombook_msg6274_old_11 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.93s ==============================
+
+[rc=0]
+
+round 12 db=roombook_msg6274_old_12 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.91s ==============================
+
+[rc=0]
+
+round 13 db=roombook_msg6274_old_13 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.91s ==============================
+
+[rc=0]
+
+round 14 db=roombook_msg6274_old_14 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.83s ==============================
+
+[rc=0]
+
+round 15 db=roombook_msg6274_old_15 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.93s ==============================
+
+[rc=0]
+
+round 16 db=roombook_msg6274_old_16 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.94s ==============================
+
+[rc=0]
+
+round 17 db=roombook_msg6274_old_17 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.92s ==============================
+
+[rc=0]
+
+round 18 db=roombook_msg6274_old_18 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.94s ==============================
+
+[rc=0]
+
+round 19 db=roombook_msg6274_old_19 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.91s ==============================
+
+[rc=0]
+
+round 20 db=roombook_msg6274_old_20 rc_ok=True
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.83s ==============================
+
+[rc=0]

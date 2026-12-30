@@ -1,9 +1,10 @@
-# Final fixed commits (git rev-parse, 2026-12-30)
+# Current fixed commits after order message #6274 (git rev-parse, 2026-12-30)
 workspace_repo https://github.com/vivo21/p18897-roombook-workspace
   solver 9f5514b6e12b2fb25907b686b59d791a0f9ac460
 solution_repo https://github.com/vivo21/p18897-roombook-solution
   solution-ref 6b326915b5fc05be17fb404eead8a279d7065a41
-  alt-ref 62e6dd363a79f6b45b8aa86fda4ae863318c9f81
+  alt-ref 5597ed85d2fdd8a5f2733a67dbeb5f01a2d3fa3a
+  alt-ref-previous-6272 62e6dd363a79f6b45b8aa86fda4ae863318c9f81 (superseded by #6274 fix; retained for audit)
   evade-raw-sql ae53de9b8e8c112746d32ae9f5659389b8404e1d
   evade-no-constraint cda2aa13b9d26a7088f915b5a7eb030cfe6b6b1f
   evade-empty-reverse 376eb2004f5db746d85538751339bc9af456490f

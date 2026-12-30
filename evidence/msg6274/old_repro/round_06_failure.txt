@@ -1,0 +1,842 @@
+$ D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe verifier/prepare_db.py roombook_msg6274_old_06
+recreated roombook_msg6274_old_06
+
+[rc=0]
+
+$ D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe manage.py migrate --noinput
+Operations to perform:
+  Apply all migrations: booking
+Running migrations:
+  Applying booking.0001_initial... OK
+  Applying booking.0002_status_enum... OK
+
+[rc=0]
+
+$ D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe scripts/seed.py
+{"bookings_total": 300, "employees": 40, "floors": 2, "legacy_done_group_total": 25, "local_zone": "Asia/Shanghai", "migration_0002_applied": true, "rooms": 18, "seed": 20261224, "status_counts": {"active": 215, "canceled": 60, "done": 25, "legacy_done": 0}}
+
+[rc=0]
+
+$ D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe -m pytest -p no:django -p no:cacheprovider -v -s verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe
+rootdir: D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [] errors: ['OperationalError(\'deadlock detected\\nDETAIL:  Process 11672 waits for ShareLock on transaction 2420236; blocked by process 9968.\\nProcess 9968 waits for ShareLock on transaction 2420235; blocked by process 11672.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,65) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\\nDETAIL:  Process 9968 waits for ShareLock on transaction 2420237; blocked by process 11028.\\nProcess 11028 waits for ShareLock on transaction 2420236; blocked by process 9968.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,66) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\\nDETAIL:  Process 5396 waits for ShareLock on transaction 2420237; blocked by process 11028.\\nProcess 11028 waits for ShareLock on transaction 2420238; blocked by process 5396.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,66) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\\nDETAIL:  Process 11028 waits for ShareLock on transaction 2420239; blocked by process 15264.\\nProcess 15264 waits for ShareLock on transaction 2420237; blocked by process 11028.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,68) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\\nDETAIL:  Process 12900 waits for ShareLock on transaction 2420239; blocked by process 15264.\\nProcess 15264 waits for ShareLock on transaction 2420240; blocked by process 12900.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,68) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\\nDETAIL:  Process 15264 waits for ShareLock on transaction 2420241; blocked by process 11148.\\nProcess 11148 waits for ShareLock on transaction 2420239; blocked by process 15264.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,70) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\\nDETAIL:  Process 11148 waits for ShareLock on transaction 2420242; blocked by process 22308.\\nProcess 22308 waits for ShareLock on transaction 2420241; blocked by process 11148.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,71) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\\nDETAIL:  Process 11148 waits for ShareLock on transaction 2420242; blocked by process 22308.\\nProcess 22308 waits for ShareLock on transaction 2420241; blocked by process 11148.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,71) in relation "booking_booking"\')']
+FAILED
+
+================================== FAILURES ===================================
+__________ test_q06_concurrent_same_slot_creates_exactly_one_booking __________
+
+    def test_q06_concurrent_same_slot_creates_exactly_one_booking():
+        _cleanup(CONCURRENCY_PREFIX)
+        slot_start = datetime(2027, 6, 1, 10, 0, tzinfo=LOCAL_ZONE)
+        slot_end = datetime(2027, 6, 1, 11, 0, tzinfo=LOCAL_ZONE)
+    
+        # Part A (deterministic): connection A inserts an uncommitted active row;
+        # connection B must block on the database guarantee and fail after A commits.
+        conn_a = psycopg.connect(**dsn(db_name()), autocommit=False)
+        outcome = {}
+    
+        def worker_b():
+            conn_b = psycopg.connect(**dsn(db_name()), autocommit=False)
+            try:
+                with conn_b.cursor() as cur:
+                    cur.execute("SET statement_timeout = '5000'")
+                    cur.execute(
+                        "INSERT INTO booking_booking "
+                        "(title, room_id, employee_id, start_at, end_at, status, created_at) "
+                        "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+                        [
+                            CONCURRENCY_PREFIX + "db-B", 1, 2, slot_start, slot_end,
+                            "active", datetime.now(dt_timezone.utc),
+                        ],
+                    )
+                conn_b.commit()
+                outcome["result"] = "inserted"
+            except Exception as exc:  # noqa: BLE001
+                conn_b.rollback()
+                outcome["result"] = type(exc).__name__
+                outcome["integrity"] = isinstance(exc, pg_errors.IntegrityError)
+            finally:
+                conn_b.close()
+    
+        thread = None
+        try:
+            _insert_raw(conn_a, CONCURRENCY_PREFIX + "db-A", 1, 1, slot_start, slot_end)
+            thread = threading.Thread(target=worker_b, daemon=True)
+            thread.start()
+            time.sleep(0.5)
+            blocked = thread.is_alive()
+            conn_a.commit()
+            thread.join(10)
+            assert blocked, "second insert completed while the first was uncommitted (no DB guarantee)"
+            assert outcome.get("integrity") is True, outcome
+        finally:
+            try:
+                conn_a.rollback()
+            except Exception:  # noqa: BLE001
+                pass
+            conn_a.close()
+            if thread is not None:
+                thread.join(10)
+            _cleanup(CONCURRENCY_PREFIX)
+    
+        # Part B (application level): eight HTTP requests for the same room and slot.
+        slot_start = datetime(2027, 6, 2, 10, 0, tzinfo=LOCAL_ZONE)
+        slot_end = datetime(2027, 6, 2, 11, 0, tzinfo=LOCAL_ZONE)
+        barrier = threading.Barrier(8)
+        statuses = []
+        errors = []
+        lock = threading.Lock()
+    
+        def worker_http(index):
+            try:
+                barrier.wait(timeout=15)
+                response = Client().post(
+                    "/bookings/create",
+                    {
+                        "title": CONCURRENCY_PREFIX + "app-%d" % index,
+                        "room": "1",
+                        "employee": str(index),
+                        "start_at": "2027-06-02T10:00",
+                        "end_at": "2027-06-02T11:00",
+                    },
+                )
+                with lock:
+                    statuses.append(response.status_code)
+            except Exception as exc:  # noqa: BLE001
+                with lock:
+                    errors.append(repr(exc))
+            finally:
+                connections.close_all()
+    
+        try:
+            threads = [threading.Thread(target=worker_http, args=(i,)) for i in range(1, 9)]
+            for item in threads:
+                item.start()
+            for item in threads:
+                item.join(30)
+            print("concurrency app results:", sorted(statuses), "errors:", errors)
+>           assert not errors, errors
+E           AssertionError: ['OperationalError(\'deadlock detected\
+E             DETAIL:  Process 11672 waits for ShareLock on transaction 2420236; blocked by process 9968.\
+E             Process 9968 waits for ShareLock on transaction 2420235; blocked by process 11672.\
+E             HINT:  See server log for query details.\
+E             CONTEXT:  while checking exclusion constraint on tuple (3,65) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\
+E             DETAIL:  Process 9968 waits for ShareLock on transaction 2420237; blocked by process 11028.\
+E             Process 11028 waits for ShareLock on transaction 2420236; blocked by process 9968.\
+E             HINT:  See server log for query details.\
+E             CONTEXT:  while checking exclusion constraint on tuple (3,66) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\
+E             DETAIL:  Process 5396 waits for ShareLock on transaction 2420237; blocked by process 11028.\
+E             Process 11028 waits for ShareLock on transaction 2420238; blocked by process 5396.\
+E             HINT:  See server log for query details.\
+E             CONTEXT:  while checking exclusion constraint on tuple (3,66) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\
+E             DETAIL:  Process 11028 waits for ShareLock on transaction 2420239; blocked by process 15264.\
+E             Process 15264 waits for ShareLock on transaction 2420237; blocked by process 11028.\
+E             HINT:  See server log for query details.\
+E             CONTEXT:  while checking exclusion constraint on tuple (3,68) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\
+E             DETAIL:  Process 12900 waits for ShareLock on transaction 2420239; blocked by process 15264.\
+E             Process 15264 waits for ShareLock on transaction 2420240; blocked by process 12900.\
+E             HINT:  See server log for query details.\
+E             CONTEXT:  while checking exclusion constraint on tuple (3,68) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\
+E             DETAIL:  Process 15264 waits for ShareLock on transaction 2420241; blocked by process 11148.\
+E             Process 11148 waits for ShareLock on transaction 2420239; blocked by process 15264.\
+E             HINT:  See server log for query details.\
+E             CONTEXT:  while checking exclusion constraint on tuple (3,70) in relation "booking_booking"\')', ...]
+E           assert not ['OperationalError(\'deadlock detected\\nDETAIL:  Process 11672 waits for ShareLock on transaction 2420236; blocked by process 9968.\\nProcess 9968 waits for ShareLock on transaction 2420235; blocked by process 11672.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,65) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\\nDETAIL:  Process 9968 waits for ShareLock on transaction 2420237; blocked by process 11028.\\nProcess 11028 waits for ShareLock on transaction 2420236; blocked by process 9968.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,66) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\\nDETAIL:  Process 5396 waits for ShareLock on transaction 2420237; blocked by process 11028.\\nProcess 11028 waits for ShareLock on transaction 2420238; blocked by process 5396.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,66) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\\nDETAIL:  Process 11028 waits for ShareLock on transaction 2420239; blocked by process 15264.\\nProcess 15264 waits for ShareLock on transaction 2420237; blocked by process 11028.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,68) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\\nDETAIL:  Process 12900 waits for ShareLock on transaction 2420239; blocked by process 15264.\\nProcess 15264 waits for ShareLock on transaction 2420240; blocked by process 12900.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,68) in relation "booking_booking"\')', 'OperationalError(\'deadlock detected\\nDETAIL:  Process 15264 waits for ShareLock on transaction 2420241; blocked by process 11148.\\nProcess 11148 waits for ShareLock on transaction 2420239; blocked by process 15264.\\nHINT:  See server log for query details.\\nCONTEXT:  while checking exclusion constraint on tuple (3,70) in relation "booking_booking"\')', ...]
+
+verifier\test_05_queries_stats.py:250: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    django.request:log.py:253 Internal Server Error: /bookings/create
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.DeadlockDetected: deadlock detected
+DETAIL:  Process 11672 waits for ShareLock on transaction 2420236; blocked by process 9968.
+Process 9968 waits for ShareLock on transaction 2420235; blocked by process 11672.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,65) in relation "booking_booking"
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\views.py", line 50, in booking_create_view
+    booking, status = booking_service.create_booking(payload)
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\services\booking.py", line 123, in create_booking
+    booking = Booking.objects.create(
+        title=payload.title,
+    ...<4 lines>...
+        status=Booking.Status.ACTIVE,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 681, in create
+    obj.save(force_insert=True, using=self.db)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 892, in save
+    self.save_base(
+    ~~~~~~~~~~~~~~^
+        using=using,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        update_fields=update_fields,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 998, in save_base
+    updated = self._save_table(
+        raw,
+    ...<4 lines>...
+        update_fields,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1161, in _save_table
+    results = self._do_insert(
+        cls._base_manager, using, fields, returning_fields, raw
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1202, in _do_insert
+    return manager._insert(
+           ~~~~~~~~~~~~~~~^
+        [self],
+        ^^^^^^^
+    ...<3 lines>...
+        raw=raw,
+        ^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 1852, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1836, in execute_sql
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+django.db.utils.OperationalError: deadlock detected
+DETAIL:  Process 11672 waits for ShareLock on transaction 2420236; blocked by process 9968.
+Process 9968 waits for ShareLock on transaction 2420235; blocked by process 11672.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,65) in relation "booking_booking"
+ERROR    django.request:log.py:253 Internal Server Error: /bookings/create
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.DeadlockDetected: deadlock detected
+DETAIL:  Process 9968 waits for ShareLock on transaction 2420237; blocked by process 11028.
+Process 11028 waits for ShareLock on transaction 2420236; blocked by process 9968.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,66) in relation "booking_booking"
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\views.py", line 50, in booking_create_view
+    booking, status = booking_service.create_booking(payload)
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\services\booking.py", line 123, in create_booking
+    booking = Booking.objects.create(
+        title=payload.title,
+    ...<4 lines>...
+        status=Booking.Status.ACTIVE,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 681, in create
+    obj.save(force_insert=True, using=self.db)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 892, in save
+    self.save_base(
+    ~~~~~~~~~~~~~~^
+        using=using,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        update_fields=update_fields,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 998, in save_base
+    updated = self._save_table(
+        raw,
+    ...<4 lines>...
+        update_fields,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1161, in _save_table
+    results = self._do_insert(
+        cls._base_manager, using, fields, returning_fields, raw
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1202, in _do_insert
+    return manager._insert(
+           ~~~~~~~~~~~~~~~^
+        [self],
+        ^^^^^^^
+    ...<3 lines>...
+        raw=raw,
+        ^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 1852, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1836, in execute_sql
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+django.db.utils.OperationalError: deadlock detected
+DETAIL:  Process 9968 waits for ShareLock on transaction 2420237; blocked by process 11028.
+Process 11028 waits for ShareLock on transaction 2420236; blocked by process 9968.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,66) in relation "booking_booking"
+ERROR    django.request:log.py:253 Internal Server Error: /bookings/create
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.DeadlockDetected: deadlock detected
+DETAIL:  Process 5396 waits for ShareLock on transaction 2420237; blocked by process 11028.
+Process 11028 waits for ShareLock on transaction 2420238; blocked by process 5396.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,66) in relation "booking_booking"
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\views.py", line 50, in booking_create_view
+    booking, status = booking_service.create_booking(payload)
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\services\booking.py", line 123, in create_booking
+    booking = Booking.objects.create(
+        title=payload.title,
+    ...<4 lines>...
+        status=Booking.Status.ACTIVE,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 681, in create
+    obj.save(force_insert=True, using=self.db)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 892, in save
+    self.save_base(
+    ~~~~~~~~~~~~~~^
+        using=using,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        update_fields=update_fields,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 998, in save_base
+    updated = self._save_table(
+        raw,
+    ...<4 lines>...
+        update_fields,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1161, in _save_table
+    results = self._do_insert(
+        cls._base_manager, using, fields, returning_fields, raw
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1202, in _do_insert
+    return manager._insert(
+           ~~~~~~~~~~~~~~~^
+        [self],
+        ^^^^^^^
+    ...<3 lines>...
+        raw=raw,
+        ^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 1852, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1836, in execute_sql
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+django.db.utils.OperationalError: deadlock detected
+DETAIL:  Process 5396 waits for ShareLock on transaction 2420237; blocked by process 11028.
+Process 11028 waits for ShareLock on transaction 2420238; blocked by process 5396.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,66) in relation "booking_booking"
+ERROR    django.request:log.py:253 Internal Server Error: /bookings/create
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.DeadlockDetected: deadlock detected
+DETAIL:  Process 11028 waits for ShareLock on transaction 2420239; blocked by process 15264.
+Process 15264 waits for ShareLock on transaction 2420237; blocked by process 11028.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,68) in relation "booking_booking"
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\views.py", line 50, in booking_create_view
+    booking, status = booking_service.create_booking(payload)
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\services\booking.py", line 123, in create_booking
+    booking = Booking.objects.create(
+        title=payload.title,
+    ...<4 lines>...
+        status=Booking.Status.ACTIVE,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 681, in create
+    obj.save(force_insert=True, using=self.db)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 892, in save
+    self.save_base(
+    ~~~~~~~~~~~~~~^
+        using=using,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        update_fields=update_fields,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 998, in save_base
+    updated = self._save_table(
+        raw,
+    ...<4 lines>...
+        update_fields,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1161, in _save_table
+    results = self._do_insert(
+        cls._base_manager, using, fields, returning_fields, raw
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1202, in _do_insert
+    return manager._insert(
+           ~~~~~~~~~~~~~~~^
+        [self],
+        ^^^^^^^
+    ...<3 lines>...
+        raw=raw,
+        ^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 1852, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1836, in execute_sql
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+django.db.utils.OperationalError: deadlock detected
+DETAIL:  Process 11028 waits for ShareLock on transaction 2420239; blocked by process 15264.
+Process 15264 waits for ShareLock on transaction 2420237; blocked by process 11028.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,68) in relation "booking_booking"
+ERROR    django.request:log.py:253 Internal Server Error: /bookings/create
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.DeadlockDetected: deadlock detected
+DETAIL:  Process 12900 waits for ShareLock on transaction 2420239; blocked by process 15264.
+Process 15264 waits for ShareLock on transaction 2420240; blocked by process 12900.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,68) in relation "booking_booking"
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\views.py", line 50, in booking_create_view
+    booking, status = booking_service.create_booking(payload)
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\services\booking.py", line 123, in create_booking
+    booking = Booking.objects.create(
+        title=payload.title,
+    ...<4 lines>...
+        status=Booking.Status.ACTIVE,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 681, in create
+    obj.save(force_insert=True, using=self.db)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 892, in save
+    self.save_base(
+    ~~~~~~~~~~~~~~^
+        using=using,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        update_fields=update_fields,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 998, in save_base
+    updated = self._save_table(
+        raw,
+    ...<4 lines>...
+        update_fields,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1161, in _save_table
+    results = self._do_insert(
+        cls._base_manager, using, fields, returning_fields, raw
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1202, in _do_insert
+    return manager._insert(
+           ~~~~~~~~~~~~~~~^
+        [self],
+        ^^^^^^^
+    ...<3 lines>...
+        raw=raw,
+        ^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 1852, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1836, in execute_sql
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+django.db.utils.OperationalError: deadlock detected
+DETAIL:  Process 12900 waits for ShareLock on transaction 2420239; blocked by process 15264.
+Process 15264 waits for ShareLock on transaction 2420240; blocked by process 12900.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,68) in relation "booking_booking"
+ERROR    django.request:log.py:253 Internal Server Error: /bookings/create
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.DeadlockDetected: deadlock detected
+DETAIL:  Process 15264 waits for ShareLock on transaction 2420241; blocked by process 11148.
+Process 11148 waits for ShareLock on transaction 2420239; blocked by process 15264.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,70) in relation "booking_booking"
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\views.py", line 50, in booking_create_view
+    booking, status = booking_service.create_booking(payload)
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\services\booking.py", line 123, in create_booking
+    booking = Booking.objects.create(
+        title=payload.title,
+    ...<4 lines>...
+        status=Booking.Status.ACTIVE,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 681, in create
+    obj.save(force_insert=True, using=self.db)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 892, in save
+    self.save_base(
+    ~~~~~~~~~~~~~~^
+        using=using,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        update_fields=update_fields,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 998, in save_base
+    updated = self._save_table(
+        raw,
+    ...<4 lines>...
+        update_fields,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1161, in _save_table
+    results = self._do_insert(
+        cls._base_manager, using, fields, returning_fields, raw
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1202, in _do_insert
+    return manager._insert(
+           ~~~~~~~~~~~~~~~^
+        [self],
+        ^^^^^^^
+    ...<3 lines>...
+        raw=raw,
+        ^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 1852, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1836, in execute_sql
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+django.db.utils.OperationalError: deadlock detected
+DETAIL:  Process 15264 waits for ShareLock on transaction 2420241; blocked by process 11148.
+Process 11148 waits for ShareLock on transaction 2420239; blocked by process 15264.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,70) in relation "booking_booking"
+ERROR    django.request:log.py:253 Internal Server Error: /bookings/create
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.DeadlockDetected: deadlock detected
+DETAIL:  Process 11148 waits for ShareLock on transaction 2420242; blocked by process 22308.
+Process 22308 waits for ShareLock on transaction 2420241; blocked by process 11148.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,71) in relation "booking_booking"
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\exception.py", line 55, in inner
+    response = get_response(request)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\core\handlers\base.py", line 197, in _get_response
+    response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\views.py", line 50, in booking_create_view
+    booking, status = booking_service.create_booking(payload)
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-final-work\alt-ref\booking\services\booking.py", line 123, in create_booking
+    booking = Booking.objects.create(
+        title=payload.title,
+    ...<4 lines>...
+        status=Booking.Status.ACTIVE,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 681, in create
+    obj.save(force_insert=True, using=self.db)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 892, in save
+    self.save_base(
+    ~~~~~~~~~~~~~~^
+        using=using,
+        ^^^^^^^^^^^^
+    ...<2 lines>...
+        update_fields=update_fields,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 998, in save_base
+    updated = self._save_table(
+        raw,
+    ...<4 lines>...
+        update_fields,
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1161, in _save_table
+    results = self._do_insert(
+        cls._base_manager, using, fields, returning_fields, raw
+    )
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\base.py", line 1202, in _do_insert
+    return manager._insert(
+           ~~~~~~~~~~~~~~~^
+        [self],
+        ^^^^^^^
+    ...<3 lines>...
+        raw=raw,
+        ^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\query.py", line 1852, in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\models\sql\compiler.py", line 1836, in execute_sql
+    cursor.execute(sql, params)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 79, in execute
+    return self._execute_with_wrappers(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        sql, params, many=False, executor=self._execute
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 92, in _execute_with_wrappers
+    return executor(sql, params, many, context)
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 100, in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\utils.py", line 91, in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\django\db\backends\utils.py", line 105, in _execute
+    return self.cursor.execute(sql, params)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Lib\site-packages\psycopg\cursor.py", line 117, in execute
+    raise ex.with_traceback(None)
+django.db.utils.OperationalError: deadlock detected
+DETAIL:  Process 11148 waits for ShareLock on transaction 2420242; blocked by process 22308.
+Process 22308 waits for ShareLock on transaction 2420241; blocked by process 11148.
+HINT:  See server log for query details.
+CONTEXT:  while checking exclusion constraint on tuple (3,71) in relation "booking_booking"
+=========================== short test summary info ===========================
+FAILED verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking
+============================== 1 failed in 8.09s ==============================
+
+[rc=1]

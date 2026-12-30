@@ -1,0 +1,57 @@
+# p18897 #6274 updated alt/fix.patch on a fresh baseline clone (2026-12-30)
+clone: local public workspace checkout branch solver 9f5514b
+baseline_head=9f5514b6e12b2fb25907b686b59d791a0f9ac460
+apply --check rc=0
+apply rc=0
+booking_tree_equal=true files=19
+full_suite_rc=0
+$ ROOMBOOK_VERIFY_DB=roombook_msg6274_patch PYTHON=<venv-python> bash verifier/run.sh
+recreated roombook_msg6274_patch
+Operations to perform:
+  Apply all migrations: booking
+Running migrations:
+  Applying booking.0001_initial... OK
+  Applying booking.0002_status_enum... OK
+{"bookings_total": 300, "employees": 40, "floors": 2, "legacy_done_group_total": 25, "local_zone": "Asia/Shanghai", "migration_0002_applied": true, "rooms": 18, "seed": 20261224, "status_counts": {"active": 215, "canceled": 60, "done": 25, "legacy_done": 0}}
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe
+rootdir: D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18897-message-6274\_final_evidence\patchcheck\repo
+collecting ... collected 33 items
+
+verifier/test_01_equivalence.py::test_e01_rooms_list_has_18_rooms_and_2_floors PASSED
+verifier/test_01_equivalence.py::test_e02_rooms_floor_filter_returns_nine_rooms PASSED
+verifier/test_01_equivalence.py::test_e03_bookings_list_page1_total_and_order PASSED
+verifier/test_01_equivalence.py::test_e04_bookings_room_filter_page2_and_status_filter PASSED
+verifier/test_01_equivalence.py::test_e05_booking_detail_key_fields PASSED
+verifier/test_01_equivalence.py::test_e06_create_valid_booking_redirects_to_detail PASSED
+verifier/test_01_equivalence.py::test_e07_create_overlapping_active_booking_returns_409 PASSED
+verifier/test_01_equivalence.py::test_e08_cancel_active_booking PASSED
+verifier/test_01_equivalence.py::test_e09_invalid_duration_returns_422 PASSED
+verifier/test_01_equivalence.py::test_e10_reports_month_page_structure PASSED
+verifier/test_01_equivalence.py::test_e11_unknown_booking_returns_404 PASSED
+verifier/test_01_equivalence.py::test_e12_canceled_filter_and_missing_title PASSED
+verifier/test_02_structure.py::test_s01_views_and_services_contain_no_raw_sql PASSED
+verifier/test_02_structure.py::test_s02_longest_function_at_most_40_lines PASSED
+verifier/test_02_structure.py::test_s03_business_logic_lives_in_services_booking PASSED
+verifier/test_02_structure.py::test_s04_status_uses_textchoices PASSED
+verifier/test_02_structure.py::test_s05_no_bare_string_status_comparison PASSED
+verifier/test_03_constraints.py::test_c01_same_room_same_slot_is_rejected_by_database PASSED
+verifier/test_03_constraints.py::test_c02_canceled_booking_frees_the_slot_at_database_level PASSED
+verifier/test_03_constraints.py::test_c03_cross_room_same_slot_does_not_conflict PASSED
+verifier/test_03_constraints.py::test_c04_adjacent_booking_does_not_conflict PASSED
+verifier/test_03_constraints.py::test_c05_invalid_duration_returns_422 PASSED
+verifier/test_04_migrations.py::test_m01_forward_maps_legacy_done_to_done_with_same_counts PASSED
+verifier/test_04_migrations.py::test_m02_reverse_restores_every_row PASSED
+verifier/test_04_migrations.py::test_m03_forward_reverse_forward_is_stable PASSED
+verifier/test_04_migrations.py::test_m04_migration_file_exists_and_no_pending_changes PASSED
+verifier/test_04_migrations.py::test_m05_migrations_run_on_empty_database PASSED
+verifier/test_05_queries_stats.py::test_q01_list_query_count_at_most_4 PASSED
+verifier/test_05_queries_stats.py::test_q02_detail_query_count_at_most_2 PASSED
+verifier/test_05_queries_stats.py::test_q03_monthly_report_is_one_grouped_aggregate PASSED
+verifier/test_05_queries_stats.py::test_q04_canceled_booking_is_not_counted_in_occupancy PASSED
+verifier/test_05_queries_stats.py::test_q05_floor_summary_equals_active_only_database_aggregate PASSED
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================= 33 passed in 20.43s =============================
+

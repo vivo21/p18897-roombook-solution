@@ -1,0 +1,1 @@
+{"db": "roombook_msg6274_full_04", "statuses": [302, 409, 409, 409, 409, 409, 409, 409], "errors": [], "success_302": 1, "conflict_409": 7, "persisted_rows": 1, "persisted_titles": ["MSG6274_PROBE_8"], "threads_alive_after_join": 0}

@@ -1,4 +1,5 @@
 # patch apply checks on copies of the final2 anonymous baseline clone (2026-12-30)
+# HISTORICAL: #6231 round; the current alt/fix.patch was regenerated for #6274 and rechecked (see SELF-CHECK.md §6 and EVIDENCE.md §12).
 ## ref
 local clone of final2 baseline rc=0
 apply --check rc=0 apply rc=0 booking_tree_equal=true

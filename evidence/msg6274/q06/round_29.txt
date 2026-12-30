@@ -1,0 +1,31 @@
+$ D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe verifier/prepare_db.py roombook_msg6274_q06_29
+recreated roombook_msg6274_q06_29
+
+[rc=0]
+
+$ D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe manage.py migrate --noinput
+Operations to perform:
+  Apply all migrations: booking
+Running migrations:
+  Applying booking.0001_initial... OK
+  Applying booking.0002_status_enum... OK
+
+[rc=0]
+
+$ D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe scripts/seed.py
+{"bookings_total": 300, "employees": 40, "floors": 2, "legacy_done_group_total": 25, "local_zone": "Asia/Shanghai", "migration_0002_applied": true, "rooms": 18, "seed": 20261224, "status_counts": {"active": 215, "canceled": 60, "done": 25, "legacy_done": 0}}
+
+[rc=0]
+
+$ D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe -m pytest -p no:django -p no:cacheprovider -v -s verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe
+rootdir: D:\ClawHunt\.workbuddy\clawhunt-workbench\tasks\p18897-message-6274\_final_evidence\base_repo
+collecting ... collected 1 item
+
+verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
+PASSED
+
+============================== 1 passed in 0.93s ==============================
+
+[rc=0]
