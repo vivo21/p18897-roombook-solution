@@ -112,14 +112,17 @@ def _first_conflict(room_id, start_at, end_at):
 
 
 def create_booking(payload):
-    """Insert and let the exclusion constraint arbitrate concurrent overlap.
+    """Serialize writers per room, then let the exclusion constraint arbitrate.
 
-    No row lock and no pre-check here: two simultaneous inserts for the same
-    room and slot are serialized by the exclusion constraint, exactly one wins
-    and every loser raises IntegrityError which becomes HTTP 409.
+    Locking the room row in the insert transaction establishes a deterministic
+    lock order for concurrent requests to the same room.  The exclusion
+    constraint still decides overlap: one INSERT commits and each loser raises
+    IntegrityError, which is the only database error translated to HTTP 409.
+    Other database errors are deliberately not swallowed here.
     """
     try:
         with transaction.atomic():
+            Room.objects.select_for_update().get(pk=payload.room.pk)
             booking = Booking.objects.create(
                 title=payload.title,
                 room=payload.room,
