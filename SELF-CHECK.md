@@ -49,7 +49,7 @@
 
 ## 4. MANIFEST 自检
 
-六个最终运行克隆逐项重算 SHA-256 并核对：工作区 69 项、五个代码分支各 73 项，全部 `bad=0 missing=0`，结果写入 `evidence/manifest_check.txt`。solution 默认分支（100 项）在最终提交后同样用 `sha256sum -c MANIFEST.sha256` 单独核对，结果记入工作台消息任务自查报告。
+六个最终运行克隆逐项重算 SHA-256 并核对：工作区 69 项、五个代码分支各 73 项，全部 `bad=0 missing=0`，结果写入 `evidence/manifest_check.txt`。solution 默认分支（101 项）在最终提交后同样用 `sha256sum -c MANIFEST.sha256` 单独核对，结果记入工作台消息任务自查报告。
 
 ## 5. 已知限制（如实记录）
 
