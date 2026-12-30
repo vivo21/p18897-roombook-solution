@@ -1,4 +1,4 @@
-# MANIFEST.sha256 self-check on final anonymous fresh clones (2026-12-30)
+# MANIFEST.sha256 self-check on final2 anonymous fresh clones (2026-12-30)
 ## 00_baseline_solver
 rc=0 ok=69 bad=0 missing=0
 ## 01_solution_ref

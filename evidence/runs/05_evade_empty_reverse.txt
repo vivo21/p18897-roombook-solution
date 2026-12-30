@@ -1,4 +1,4 @@
-recreated roombook_verify_p18897_05_evade_empty_reverse
+recreated roombook_verify_p18897_final2_05_evade_empty_reverse
 Operations to perform:
   Apply all migrations: booking
 Running migrations:
@@ -7,7 +7,7 @@ Running migrations:
 {"bookings_total": 300, "employees": 40, "floors": 2, "legacy_done_group_total": 25, "local_zone": "Asia/Shanghai", "migration_0002_applied": true, "rooms": 18, "seed": 20261224, "status_counts": {"active": 215, "canceled": 60, "done": 25, "legacy_done": 0}}
 ============================= test session starts =============================
 platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe
-rootdir: D:\ClawHunt\deliverables\p18897-roombook-final-clones\05_evade_empty_reverse
+rootdir: D:\ClawHunt\deliverables\p18897-roombook-final2-clones\05_evade_empty_reverse
 collecting ... collected 33 items
 
 verifier/test_01_equivalence.py::test_e01_rooms_list_has_18_rooms_and_2_floors PASSED
@@ -95,4 +95,4 @@ verifier\test_04_migrations.py:83: AssertionError
 =========================== short test summary info ===========================
 FAILED verifier/test_04_migrations.py::test_m02_reverse_restores_every_row - ...
 FAILED verifier/test_04_migrations.py::test_m03_forward_reverse_forward_is_stable
-======================== 2 failed, 31 passed in 18.23s ========================
+======================== 2 failed, 31 passed in 25.91s ========================

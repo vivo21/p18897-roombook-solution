@@ -8,23 +8,23 @@
 
 | 仓库 | 分支 | 固定 commit |
 |---|---|---|
-| `vivo21/p18897-roombook-workspace` | `solver`（默认） | `19319ad3af34a96b403e87c5a75439075f625b3e` |
-| `vivo21/p18897-roombook-solution` | `solution-ref` | `294dd7a63ec77f8bb0ca8735281f1b73b48b1dc6` |
-| `vivo21/p18897-roombook-solution` | `alt-ref` | `556560d18cb54b85f3ca77bf793896fad71ebfb5` |
-| `vivo21/p18897-roombook-solution` | `evade-raw-sql` | `abb9bb8f09dfc8c1c33f9aa8b4e066d577147c78` |
-| `vivo21/p18897-roombook-solution` | `evade-no-constraint` | `ae1ffb1dd33d38c6fbdf31088e5e69059857b765` |
-| `vivo21/p18897-roombook-solution` | `evade-empty-reverse` | `dadf4c16da1f812b894fce5cf84f1207c95acc68` |
+| `vivo21/p18897-roombook-workspace` | `solver`（默认） | `9f5514b6e12b2fb25907b686b59d791a0f9ac460` |
+| `vivo21/p18897-roombook-solution` | `solution-ref` | `6b326915b5fc05be17fb404eead8a279d7065a41` |
+| `vivo21/p18897-roombook-solution` | `alt-ref` | `62e6dd363a79f6b45b8aa86fda4ae863318c9f81` |
+| `vivo21/p18897-roombook-solution` | `evade-raw-sql` | `ae53de9b8e8c112746d32ae9f5659389b8404e1d` |
+| `vivo21/p18897-roombook-solution` | `evade-no-constraint` | `cda2aa13b9d26a7088f915b5a7eb030cfe6b6b1f` |
+| `vivo21/p18897-roombook-solution` | `evade-empty-reverse` | `376eb2004f5db746d85538751339bc9af456490f` |
 | `vivo21/p18897-roombook-solution` | `solution`（默认） | 本文件所在 commit；HEAD 见仓库首页与消息回复 |
 
 `evidence/branches.txt`、`evidence/runs/*.sha.txt` 记录同一组 SHA（每个运行日志旁的 `.sha.txt` 是克隆时 `git rev-parse HEAD` 的原始输出）。
 
 ## 1. 运行环境（实测）
 
-- Python 3.13.14（`C:\Users\Hzj\.workbuddy\binaries\python\versions\3.13.12`，venv 报告 3.13.14）
+- Python 3.13.14（全新 venv 报告版本）
 - Django 5.1.15、psycopg 3.3.11、pytest 9.2.0、pytest-django 4.14.0、tzdata 2026.6
 - PostgreSQL 17.6（127.0.0.1:5433）
 - 版本原始输出：`evidence/install_offline_versions.txt`
-- 全新 venv 离线安装：`pip install --no-index --find-links vendor/wheels -r requirements.txt` → exit code 0；随后同一 venv 跑 solution-ref → 33 passed in 39.34s（同文件尾部）。
+- 全新 venv 离线安装：`pip install --no-index --find-links vendor/wheels -r requirements.txt` → exit code 0；随后同一 venv 跑 solution-ref → 33 passed in 22.50s（同文件尾部）。
 
 ## 2. 六分支匿名克隆实测结果
 
@@ -32,12 +32,12 @@
 
 | 样本 | 分支 | 结果 | 原始日志 |
 |---|---|---|---|
-| 基线 | workspace `solver` | **19 failed, 14 passed** in 13.76s | `evidence/runs/00_baseline_solver.txt` |
-| 参考解（行锁 + 部分唯一索引） | `solution-ref` | **33 passed** in 20.78s | `evidence/runs/01_solution_ref.txt` |
-| 第二实现（排他约束） | `alt-ref` | **33 passed** in 21.64s | `evidence/runs/02_alt_ref.txt` |
-| 反例 1：原生 SQL 挪进 services | `evade-raw-sql` | **1 failed, 32 passed** in 21.55s（`test_s01_views_and_services_contain_no_raw_sql`） | `evidence/runs/03_evade_raw_sql.txt` |
-| 反例 2：去约束 + 先查后插 | `evade-no-constraint` | **5 failed, 28 passed** in 20.15s（`test_c01`–`test_c04`、`test_q06`） | `evidence/runs/04_evade_no_constraint.txt` |
-| 反例 3：0002 逆向留空 | `evade-empty-reverse` | **2 failed, 31 passed** in 18.23s（`test_m02`、`test_m03`） | `evidence/runs/05_evade_empty_reverse.txt` |
+| 基线 | workspace `solver` | **19 failed, 14 passed** in 12.90s | `evidence/runs/00_baseline_solver.txt` |
+| 参考解（行锁 + 部分唯一索引） | `solution-ref` | **33 passed** in 19.80s | `evidence/runs/01_solution_ref.txt` |
+| 第二实现（排他约束） | `alt-ref` | **33 passed** in 20.64s | `evidence/runs/02_alt_ref.txt` |
+| 反例 1：原生 SQL 挪进 services | `evade-raw-sql` | **1 failed, 32 passed** in 20.92s（`test_s01_views_and_services_contain_no_raw_sql`） | `evidence/runs/03_evade_raw_sql.txt` |
+| 反例 2：去约束 + 先查后插 | `evade-no-constraint` | **5 failed, 28 passed** in 34.01s（`test_c01`–`test_c04`、`test_q06`） | `evidence/runs/04_evade_no_constraint.txt` |
+| 反例 3：0002 逆向留空 | `evade-empty-reverse` | **2 failed, 31 passed** in 25.91s（`test_m02`、`test_m03`） | `evidence/runs/05_evade_empty_reverse.txt` |
 
 基线失败的 19 例 = 静态 s01–s05（5）+ 约束 c01–c04（4）+ 迁移 m01–m05（5）+ 查询统计 q01/q02/q03/q05/q06（5）；基线通过的 14 例 = 行为等价 e01–e12（12）+ c05（非法时长 422）+ q04（取消不计占用率）。与竞标“基线行为等价 12 例通过、静态 5 例全失败、约束 4/5 失败、迁移 5 例全失败、查询统计 5/6 失败”逐项一致。
 
@@ -118,3 +118,9 @@ python evidence/tools/migration_metrics.py
 - 无真实姓名/工号/邮箱/客户名/生产数据：员工为“员工01…员工40”、邮箱 `@example.invalid`、房间为虚构厅名、预约为 `预约-001…300`。
 - 无任何真实凭证、token、API key；`ConsoleMailer` 只返回内存字典；中间件只读请求头。
 - 开发默认数据库口令 `clawhunt123` 是本地合成环境口令，不是任何线上凭证；所有脚本不访问外网发送邮件。
+
+## 11. 首轮独立复核后的修复
+
+- 静态检查已覆盖 `connections[...]` / 任意 `.cursor(` / `.execute(` 及集合形式的状态比较；首轮复核构造的绕过样本现在在 `s01` 与 `s05` 同时失败（**2 failed, 31 passed**），两套正确实现仍各 33/33。
+- 月份范围在 TASK §R6 明确为 `0001-01` 至 `9999-11`；两套实现均将 `0000-01`、`0000-12`、`9999-12` 返回 422，`0001-01`、`9999-11`、`2027-02` 返回 200；断言并入既有 `q03`，用例总数仍为 33。
+- `pytest-django-4.14.0.txt` 头部已由 MIT 更正为 BSD-3-Clause，与正文和 wheel 元数据一致；工作区 README 目录树移除了不存在的 `asgi`；本文件与 `SELF-CHECK.md` 的 MANIFEST 项数已按实际核对。

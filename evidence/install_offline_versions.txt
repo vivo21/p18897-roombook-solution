@@ -1,5 +1,5 @@
 # RoomBook final offline check (2026-12-30)
-clone: solution-ref 294dd7a63ec77f8bb0ca8735281f1b73b48b1dc6
+clone: solution-ref 6b326915b5fc05be17fb404eead8a279d7065a41
 venv: freshly created from Python 3.13.14 base interpreter
 command: pip install --no-index --find-links vendor/wheels -r requirements.txt
 Looking in links: vendor/wheels
@@ -37,7 +37,7 @@ Running migrations:
 {"bookings_total": 300, "employees": 40, "floors": 2, "legacy_done_group_total": 25, "local_zone": "Asia/Shanghai", "migration_0002_applied": true, "rooms": 18, "seed": 20261224, "status_counts": {"active": 215, "canceled": 60, "done": 25, "legacy_done": 0}}
 ============================= test session starts =============================
 platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-roombook-final-venv\Scripts\python.exe
-rootdir: D:\ClawHunt\deliverables\p18897-roombook-final-clones\01_solution_ref
+rootdir: D:\ClawHunt\deliverables\p18897-roombook-final2-clones\01_solution_ref
 collecting ... collected 33 items
 
 verifier/test_01_equivalence.py::test_e01_rooms_list_has_18_rooms_and_2_floors PASSED
@@ -75,5 +75,5 @@ verifier/test_05_queries_stats.py::test_q05_floor_summary_equals_active_only_dat
 verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
 PASSED
 
-============================= 33 passed in 39.34s =============================
+============================= 33 passed in 22.50s =============================
 verifier exit code: 0

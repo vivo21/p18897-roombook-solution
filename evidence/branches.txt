@@ -1,10 +1,10 @@
 # Final fixed commits (git rev-parse, 2026-12-30)
 workspace_repo https://github.com/vivo21/p18897-roombook-workspace
-  solver 19319ad3af34a96b403e87c5a75439075f625b3e
+  solver 9f5514b6e12b2fb25907b686b59d791a0f9ac460
 solution_repo https://github.com/vivo21/p18897-roombook-solution
-  solution-ref 294dd7a63ec77f8bb0ca8735281f1b73b48b1dc6
-  alt-ref 556560d18cb54b85f3ca77bf793896fad71ebfb5
-  evade-raw-sql abb9bb8f09dfc8c1c33f9aa8b4e066d577147c78
-  evade-no-constraint ae1ffb1dd33d38c6fbdf31088e5e69059857b765
-  evade-empty-reverse dadf4c16da1f812b894fce5cf84f1207c95acc68
+  solution-ref 6b326915b5fc05be17fb404eead8a279d7065a41
+  alt-ref 62e6dd363a79f6b45b8aa86fda4ae863318c9f81
+  evade-raw-sql ae53de9b8e8c112746d32ae9f5659389b8404e1d
+  evade-no-constraint cda2aa13b9d26a7088f915b5a7eb030cfe6b6b1f
+  evade-empty-reverse 376eb2004f5db746d85538751339bc9af456490f
   solution (default) - HEAD of the final commit containing EVIDENCE.md, evidence/ and this file; fixed SHA is reported in the order reply and message-result.json

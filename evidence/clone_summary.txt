@@ -1,20 +1,20 @@
-# Anonymous final-clone summary (no GH_TOKEN, no Authorization; 2026-12-30)
+# Anonymous final2-clone summary (no GH_TOKEN, no Authorization; 2026-12-30)
 
 Commands: git -c credential.helper= clone --branch <branch> --single-branch https://github.com/vivo21/<repo>.git
-Each clone was run with: PYTHON=<Python 3.13.14 venv> ROOMBOOK_VERIFY_DB=roombook_verify_p18897_<clone> bash verifier/run.sh
+Each clone was run with: PYTHON=<Python 3.13.14 venv> ROOMBOOK_VERIFY_DB=roombook_verify_p18897_final2_<clone> bash verifier/run.sh
 
 | clone | repo | branch | HEAD (git rev-parse) | verifier result |
 |---|---|---|---|---|
-| 00_baseline_solver | p18897-roombook-workspace | solver | 19319ad3af34a96b403e87c5a75439075f625b3e | 19 failed, 14 passed in 13.76s |
-| 01_solution_ref | p18897-roombook-solution | solution-ref | 294dd7a63ec77f8bb0ca8735281f1b73b48b1dc6 | 33 passed in 20.78s |
-| 02_alt_ref | p18897-roombook-solution | alt-ref | 556560d18cb54b85f3ca77bf793896fad71ebfb5 | 33 passed in 21.64s |
-| 03_evade_raw_sql | p18897-roombook-solution | evade-raw-sql | abb9bb8f09dfc8c1c33f9aa8b4e066d577147c78 | 1 failed, 32 passed in 21.55s |
-| 04_evade_no_constraint | p18897-roombook-solution | evade-no-constraint | ae1ffb1dd33d38c6fbdf31088e5e69059857b765 | 5 failed, 28 passed in 20.15s |
-| 05_evade_empty_reverse | p18897-roombook-solution | evade-empty-reverse | dadf4c16da1f812b894fce5cf84f1207c95acc68 | 2 failed, 31 passed in 18.23s |
+| 00_baseline_solver | p18897-roombook-workspace | solver | 9f5514b6e12b2fb25907b686b59d791a0f9ac460 | 19 failed, 14 passed in 12.90s |
+| 01_solution_ref | p18897-roombook-solution | solution-ref | 6b326915b5fc05be17fb404eead8a279d7065a41 | 33 passed in 19.80s |
+| 02_alt_ref | p18897-roombook-solution | alt-ref | 62e6dd363a79f6b45b8aa86fda4ae863318c9f81 | 33 passed in 20.64s |
+| 03_evade_raw_sql | p18897-roombook-solution | evade-raw-sql | ae53de9b8e8c112746d32ae9f5659389b8404e1d | 1 failed, 32 passed in 20.92s |
+| 04_evade_no_constraint | p18897-roombook-solution | evade-no-constraint | cda2aa13b9d26a7088f915b5a7eb030cfe6b6b1f | 5 failed, 28 passed in 34.01s |
+| 05_evade_empty_reverse | p18897-roombook-solution | evade-empty-reverse | 376eb2004f5db746d85538751339bc9af456490f | 2 failed, 31 passed in 25.91s |
 
 Raw logs: evidence/runs/<clone>.txt; per-clone HEAD: evidence/runs/<clone>.sha.txt.
 Final offline install: fresh venv + pip --no-index --find-links vendor/wheels -r requirements.txt -> exit 0;
-then solution-ref verifier -> 33 passed in 39.34s (evidence/install_offline_versions.txt).
+then solution-ref verifier -> 33 passed in 22.50s (evidence/install_offline_versions.txt).
 Final metrics: list 2 SQL, detail 1 SQL, report 1 GROUP BY aggregate, concurrency [302, 409x7] with 1 row,
 migration forward done=25 / reverse all 300 rows equal / re-forward equal (evidence/metrics_*.json,
 evidence/migration_metrics_*.json).

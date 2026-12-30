@@ -6,7 +6,7 @@
 
 | # | 竞标原文承诺 | 交付物/文件 | 测试/证据 | 状态 |
 |---|---|---|---|---|
-| 1 | 拟交付选题：共享会议室预约系统（roombook） | 工作区 `TASK.md`、`booking/` 基线（608 行函数视图 + 原生 SQL + 字符串状态） | 基线克隆 `19319ad` 运 verifier 19F/14P；`evidence/runs/00_baseline_solver.txt` | 有 |
+| 1 | 拟交付选题：共享会议室预约系统（roombook） | 工作区 `TASK.md`、`booking/` 基线（608 行函数视图 + 原生 SQL + 字符串状态） | 基线克隆 `9f5514b` 运 verifier 19F/14P；`evidence/runs/00_baseline_solver.txt` | 有 |
 | 2 | 初始工程 16 源文件 | 工作区 `solver` 树：16 个 `.py`（manage/roombook 4/booking 10/seed） | `git ls-files`；MANIFEST 69 项；`evidence/runs/00_baseline_solver.txt` | 有 |
 | 3 | 3 轮轨迹（服务层与 ORM、枚举与数据迁移、并发与统计） | `trajectory.md`（3 轮，合成说明，实测数字） | 策略与数字对应 `EVIDENCE.md` §2–§4 | 有 |
 | 4 | 参考解 20 源文件 | `solution-ref` 分支：基线 16 + `forms.py`、`services/booking.py`、`services/reporting.py`、`migrations/0002_status_enum.py` = 20 | `git show solution-ref`；33 passed；`evidence/runs/01_solution_ref.txt` | 有 |
@@ -31,7 +31,7 @@
 | AC | 要求 | 证据 | 状态 |
 |---|---|---|---|
 | AC1 | 一道完整的「Django + Postgres·重构迁移」题：任务说明、初始 workspace、参考解、verifier 齐全 | 工作区 TASK.md/roombook 基线/verifier；solution-ref 参考解与补丁；本文件 §1 | 满足 |
-| AC2 | 环境能独立启动并稳定复现 | Python 3.13.14 + PostgreSQL 17.6；全新 venv 离线安装 rc=0；全新匿名克隆 solution-ref 33 passed in 20.78s（`evidence/runs/01_solution_ref.txt`）；同版本离线 venv 复跑 33 passed in 39.34s（`evidence/install_offline_versions.txt`） | 满足 |
+| AC2 | 环境能独立启动并稳定复现 | Python 3.13.14 + PostgreSQL 17.6；全新 venv 离线安装 rc=0；全新匿名克隆 solution-ref 33 passed in 19.80s（`evidence/runs/01_solution_ref.txt`）；同版本离线 venv 复跑 33 passed in 22.50s（`evidence/install_offline_versions.txt`） | 满足 |
 | AC3 | verifier 由工程师独立设计复核，覆盖功能与回归，含正确性检查，适用时含性能/交互 | 33 例覆盖行为等价/静态/约束/迁移/查询统计/并发；独立 AI 子代理复核见 `INDEPENDENT_REVIEW.md`。无真人签字，如平台要求真人工程师签核需另行完成 | 满足（AI 独立复核；非真人签字） |
 | AC4 | 不完整实现与规避测试不通过；不同正确实现均通过 | 基线 19F/14P；三类反例 1F/5F/2F；solution-ref 与 alt-ref 均 33/33 | 满足 |
 | AC5 | 附来源与授权说明 | SOURCES.md + LICENSE + vendor licenses | 满足 |

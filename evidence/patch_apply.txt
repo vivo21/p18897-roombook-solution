@@ -1,7 +1,7 @@
-# patch apply checks on copies of the final anonymous baseline clone (2026-12-30)
+# patch apply checks on copies of the final2 anonymous baseline clone (2026-12-30)
 ## ref
-local clone of final baseline rc=0
+local clone of final2 baseline rc=0
 apply --check rc=0 apply rc=0 booking_tree_equal=true
 ## alt
-local clone of final baseline rc=0
+local clone of final2 baseline rc=0
 apply --check rc=0 apply rc=0 booking_tree_equal=true

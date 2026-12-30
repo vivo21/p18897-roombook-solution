@@ -9,13 +9,13 @@
 | 分支 | commit | 用途 |
 |---|---|---|
 | `solution`（默认） | 本 README 所在 commit；HEAD 见仓库首页 | 基线树 + 补丁 + 证据 + 文档 + verifier |
-| `solution-ref` | `294dd7a63ec77f8bb0ca8735281f1b73b48b1dc6` | 参考解：`transaction.atomic()` + Room 行锁 `select_for_update()` + 部分唯一索引 `uniq_active_room_start` |
-| `alt-ref` | `556560d18cb54b85f3ca77bf793896fad71ebfb5` | 第二实现：PostgreSQL 排他约束 `EXCLUDE USING gist (room_id WITH =, tstzrange(start_at,end_at,'[)') WITH &&) WHERE status='active'`（`btree_gist`） |
-| `evade-raw-sql` | `abb9bb8f09dfc8c1c33f9aa8b4e066d577147c78` | 反例 1：原生 SQL 从视图挪到 `services/booking.py` |
-| `evade-no-constraint` | `ae1ffb1dd33d38c6fbdf31088e5e69059857b765` | 反例 2：去约束 + 先查后插无行锁 |
-| `evade-empty-reverse` | `dadf4c16da1f812b894fce5cf84f1207c95acc68` | 反例 3：0002 逆向 `RunPython.noop` |
+| `solution-ref` | `6b326915b5fc05be17fb404eead8a279d7065a41` | 参考解：`transaction.atomic()` + Room 行锁 `select_for_update()` + 部分唯一索引 `uniq_active_room_start` |
+| `alt-ref` | `62e6dd363a79f6b45b8aa86fda4ae863318c9f81` | 第二实现：PostgreSQL 排他约束 `EXCLUDE USING gist (room_id WITH =, tstzrange(start_at,end_at,'[)') WITH &&) WHERE status='active'`（`btree_gist`） |
+| `evade-raw-sql` | `ae53de9b8e8c112746d32ae9f5659389b8404e1d` | 反例 1：原生 SQL 从视图挪到 `services/booking.py` |
+| `evade-no-constraint` | `cda2aa13b9d26a7088f915b5a7eb030cfe6b6b1f` | 反例 2：去约束 + 先查后插无行锁 |
+| `evade-empty-reverse` | `376eb2004f5db746d85538751339bc9af456490f` | 反例 3：0002 逆向 `RunPython.noop` |
 
-做题者工作区固定 commit：`vivo21/p18897-roombook-workspace` 的 `solver` = `19319ad3af34a96b403e87c5a75439075f625b3e`。
+做题者工作区固定 commit：`vivo21/p18897-roombook-workspace` 的 `solver` = `9f5514b6e12b2fb25907b686b59d791a0f9ac460`。
 
 ## 目录
 

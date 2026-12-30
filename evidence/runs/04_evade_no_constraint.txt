@@ -1,4 +1,4 @@
-recreated roombook_verify_p18897_04_evade_no_constraint
+recreated roombook_verify_p18897_final2_04_evade_no_constraint
 Operations to perform:
   Apply all migrations: booking
 Running migrations:
@@ -7,7 +7,7 @@ Running migrations:
 {"bookings_total": 300, "employees": 40, "floors": 2, "legacy_done_group_total": 25, "local_zone": "Asia/Shanghai", "migration_0002_applied": true, "rooms": 18, "seed": 20261224, "status_counts": {"active": 215, "canceled": 60, "done": 25, "legacy_done": 0}}
 ============================= test session starts =============================
 platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe
-rootdir: D:\ClawHunt\deliverables\p18897-roombook-final-clones\04_evade_no_constraint
+rootdir: D:\ClawHunt\deliverables\p18897-roombook-final2-clones\04_evade_no_constraint
 collecting ... collected 33 items
 
 verifier/test_01_equivalence.py::test_e01_rooms_list_has_18_rooms_and_2_floors PASSED
@@ -141,11 +141,11 @@ __________ test_q06_concurrent_same_slot_creates_exactly_one_booking __________
 E           AssertionError: second insert completed while the first was uncommitted (no DB guarantee)
 E           assert False
 
-verifier\test_05_queries_stats.py:198: AssertionError
+verifier\test_05_queries_stats.py:202: AssertionError
 =========================== short test summary info ===========================
 FAILED verifier/test_03_constraints.py::test_c01_same_room_same_slot_is_rejected_by_database
 FAILED verifier/test_03_constraints.py::test_c02_canceled_booking_frees_the_slot_at_database_level
 FAILED verifier/test_03_constraints.py::test_c03_cross_room_same_slot_does_not_conflict
 FAILED verifier/test_03_constraints.py::test_c04_adjacent_booking_does_not_conflict
 FAILED verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking
-======================== 5 failed, 28 passed in 20.15s ========================
+======================== 5 failed, 28 passed in 34.01s ========================
