@@ -1,13 +1,13 @@
-# MANIFEST.sha256 self-check on anonymous fresh clones (2026-12-30; final commits)
+# MANIFEST.sha256 self-check on final anonymous fresh clones (2026-12-30)
 ## 00_baseline_solver
-rc=0 ok=69 bad=0
+rc=0 ok=69 bad=0 missing=0
 ## 01_solution_ref
-rc=0 ok=73 bad=0
+rc=0 ok=73 bad=0 missing=0
 ## 02_alt_ref
-rc=0 ok=73 bad=0
+rc=0 ok=73 bad=0 missing=0
 ## 03_evade_raw_sql
-rc=0 ok=73 bad=0
+rc=0 ok=73 bad=0 missing=0
 ## 04_evade_no_constraint
-rc=0 ok=73 bad=0
+rc=0 ok=73 bad=0 missing=0
 ## 05_evade_empty_reverse
-rc=0 ok=73 bad=0
+rc=0 ok=73 bad=0 missing=0

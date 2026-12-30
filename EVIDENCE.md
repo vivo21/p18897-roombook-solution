@@ -8,12 +8,12 @@
 
 | 仓库 | 分支 | 固定 commit |
 |---|---|---|
-| `vivo21/p18897-roombook-workspace` | `solver`（默认） | `9d8ca5821d9c5712003487462b29988236e5baf6` |
-| `vivo21/p18897-roombook-solution` | `solution-ref` | `35e6652822e40e4cd35e51a5f1765494da048610` |
-| `vivo21/p18897-roombook-solution` | `alt-ref` | `1cc44cbe172d3b3f3c4eda7122366b273e5f3051` |
-| `vivo21/p18897-roombook-solution` | `evade-raw-sql` | `4db7f7878246b7a934ca201de90d93bbb30700af` |
-| `vivo21/p18897-roombook-solution` | `evade-no-constraint` | `f7bf6a97e5d9c9ea3d9782be6783eca2ad15ef58` |
-| `vivo21/p18897-roombook-solution` | `evade-empty-reverse` | `7290a53968da54a3c278c4436f05fec4aa953585` |
+| `vivo21/p18897-roombook-workspace` | `solver`（默认） | `19319ad3af34a96b403e87c5a75439075f625b3e` |
+| `vivo21/p18897-roombook-solution` | `solution-ref` | `294dd7a63ec77f8bb0ca8735281f1b73b48b1dc6` |
+| `vivo21/p18897-roombook-solution` | `alt-ref` | `556560d18cb54b85f3ca77bf793896fad71ebfb5` |
+| `vivo21/p18897-roombook-solution` | `evade-raw-sql` | `abb9bb8f09dfc8c1c33f9aa8b4e066d577147c78` |
+| `vivo21/p18897-roombook-solution` | `evade-no-constraint` | `ae1ffb1dd33d38c6fbdf31088e5e69059857b765` |
+| `vivo21/p18897-roombook-solution` | `evade-empty-reverse` | `dadf4c16da1f812b894fce5cf84f1207c95acc68` |
 | `vivo21/p18897-roombook-solution` | `solution`（默认） | 本文件所在 commit；HEAD 见仓库首页与消息回复 |
 
 `evidence/branches.txt`、`evidence/runs/*.sha.txt` 记录同一组 SHA（每个运行日志旁的 `.sha.txt` 是克隆时 `git rev-parse HEAD` 的原始输出）。
@@ -24,7 +24,7 @@
 - Django 5.1.15、psycopg 3.3.11、pytest 9.2.0、pytest-django 4.14.0、tzdata 2026.6
 - PostgreSQL 17.6（127.0.0.1:5433）
 - 版本原始输出：`evidence/install_offline_versions.txt`
-- 全新 venv 离线安装：`pip install --no-index --find-links vendor/wheels -r requirements.txt` → exit code 0；随后同一 venv 跑 solution-ref → 33 passed in 24.78s（同文件尾部）。
+- 全新 venv 离线安装：`pip install --no-index --find-links vendor/wheels -r requirements.txt` → exit code 0；随后同一 venv 跑 solution-ref → 33 passed in 39.34s（同文件尾部）。
 
 ## 2. 六分支匿名克隆实测结果
 
@@ -32,12 +32,12 @@
 
 | 样本 | 分支 | 结果 | 原始日志 |
 |---|---|---|---|
-| 基线 | workspace `solver` | **19 failed, 14 passed** in 33.81s | `evidence/runs/00_baseline_solver.txt` |
-| 参考解（行锁 + 部分唯一索引） | `solution-ref` | **33 passed** in 25.06s | `evidence/runs/01_solution_ref.txt` |
-| 第二实现（排他约束） | `alt-ref` | **33 passed** in 25.59s | `evidence/runs/02_alt_ref.txt` |
-| 反例 1：原生 SQL 挪进 services | `evade-raw-sql` | **1 failed, 32 passed** in 23.76s（`test_s01_views_and_services_contain_no_raw_sql`） | `evidence/runs/03_evade_raw_sql.txt` |
-| 反例 2：去约束 + 先查后插 | `evade-no-constraint` | **5 failed, 28 passed** in 22.87s（`test_c01`–`test_c04`、`test_q06`） | `evidence/runs/04_evade_no_constraint.txt` |
-| 反例 3：0002 逆向留空 | `evade-empty-reverse` | **2 failed, 31 passed** in 24.22s（`test_m02`、`test_m03`） | `evidence/runs/05_evade_empty_reverse.txt` |
+| 基线 | workspace `solver` | **19 failed, 14 passed** in 13.76s | `evidence/runs/00_baseline_solver.txt` |
+| 参考解（行锁 + 部分唯一索引） | `solution-ref` | **33 passed** in 20.78s | `evidence/runs/01_solution_ref.txt` |
+| 第二实现（排他约束） | `alt-ref` | **33 passed** in 21.64s | `evidence/runs/02_alt_ref.txt` |
+| 反例 1：原生 SQL 挪进 services | `evade-raw-sql` | **1 failed, 32 passed** in 21.55s（`test_s01_views_and_services_contain_no_raw_sql`） | `evidence/runs/03_evade_raw_sql.txt` |
+| 反例 2：去约束 + 先查后插 | `evade-no-constraint` | **5 failed, 28 passed** in 20.15s（`test_c01`–`test_c04`、`test_q06`） | `evidence/runs/04_evade_no_constraint.txt` |
+| 反例 3：0002 逆向留空 | `evade-empty-reverse` | **2 failed, 31 passed** in 18.23s（`test_m02`、`test_m03`） | `evidence/runs/05_evade_empty_reverse.txt` |
 
 基线失败的 19 例 = 静态 s01–s05（5）+ 约束 c01–c04（4）+ 迁移 m01–m05（5）+ 查询统计 q01/q02/q03/q05/q06（5）；基线通过的 14 例 = 行为等价 e01–e12（12）+ c05（非法时长 422）+ q04（取消不计占用率）。与竞标“基线行为等价 12 例通过、静态 5 例全失败、约束 4/5 失败、迁移 5 例全失败、查询统计 5/6 失败”逐项一致。
 
@@ -83,13 +83,13 @@
 
 ## 6. 补丁等价性与可应用性
 
-- `solution/refactor.patch` = `git diff 3ef8d94b8ec398390f6bc3b2b1325cad364acda6 solution-ref -- booking`；在基线工作区的全新拷贝上 `git apply --check` 与 `git apply` 均 rc=0，应用后 `booking/` 文件与 `solution-ref` 分支零差异（应用后工作树包含 `booking/forms.py`、`booking/services/booking.py`、`booking/services/reporting.py`、`booking/migrations/0002_status_enum.py`，并修改 `models.py`、`views.py`）。
-- `alt/fix.patch` = `git diff 3ef8d94b8ec398390f6bc3b2b1325cad364acda6 alt-ref -- booking`；在基线工作区 `git apply --check` rc=0。
+- `solution/refactor.patch` = `git diff 3ef8d94b8ec398390f6bc3b2b1325cad364acda6 solution-ref -- booking`；在最终基线克隆的副本上 `git apply --check` 与 `git apply` 均 rc=0，应用后 `booking/` 文件与 `solution-ref` 分支零差异（应用后工作树包含 `booking/forms.py`、`booking/services/booking.py`、`booking/services/reporting.py`、`booking/migrations/0002_status_enum.py`，并修改 `models.py`、`views.py`）。
+- `alt/fix.patch` = `git diff 3ef8d94b8ec398390f6bc3b2b1325cad364acda6 alt-ref -- booking`；在最终基线克隆的副本上 `git apply --check` 与 `git apply` 均 rc=0，应用后 `booking/` 与 `alt-ref` 分支零差异。原始结果见 `evidence/patch_apply.txt`。
 - 两个补丁都只改 `booking/`，不动 verifier、模板、seed、settings。
 
 ## 7. 匿名可访问性
 
-`evidence/anonymous_access.txt`：未设置 `GH_TOKEN`、无 Authorization 头时 `git ls-remote` 两个仓库均可读；`raw.githubusercontent.com` 取工作区 `TASK.md`、`verifier/run.sh` 与 solution-ref `booking/views.py` 均 HTTP 200；`codeload.github.com` 取工作区 tarball HTTP 200。克隆均在无 token 环境下完成（见 §2）。
+`evidence/anonymous_access.txt`：六个最终分支均在禁用 credential.helper、未设置 `GH_TOKEN`、无 Authorization 头的环境下完成全新克隆（见 `evidence/clone_summary.txt`）；`raw.githubusercontent.com` 取工作区 `TASK.md`、`verifier/run.sh` 与 solution-ref/alt-ref 点名文件均 HTTP 206（Range 请求），`codeload.github.com` 取工作区 tarball HTTP 200。
 
 ## 8. 复现命令
 

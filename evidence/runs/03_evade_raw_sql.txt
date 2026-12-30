@@ -1,4 +1,4 @@
-recreated roombook_verify
+recreated roombook_verify_p18897_03_evade_raw_sql
 Operations to perform:
   Apply all migrations: booking
 Running migrations:
@@ -7,7 +7,7 @@ Running migrations:
 {"bookings_total": 300, "employees": 40, "floors": 2, "legacy_done_group_total": 25, "local_zone": "Asia/Shanghai", "migration_0002_applied": true, "rooms": 18, "seed": 20261224, "status_counts": {"active": 215, "canceled": 60, "done": 25, "legacy_done": 0}}
 ============================= test session starts =============================
 platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe
-rootdir: D:\ClawHunt\deliverables\p18897-roombook-clones\03_evade_raw_sql
+rootdir: D:\ClawHunt\deliverables\p18897-roombook-final-clones\03_evade_raw_sql
 collecting ... collected 33 items
 
 verifier/test_01_equivalence.py::test_e01_rooms_list_has_18_rooms_and_2_floors PASSED
@@ -61,4 +61,4 @@ E       assert not ['booking\\services\\booking.py: connection.cursor', 'booking
 verifier\test_02_structure.py:42: AssertionError
 =========================== short test summary info ===========================
 FAILED verifier/test_02_structure.py::test_s01_views_and_services_contain_no_raw_sql
-======================== 1 failed, 32 passed in 23.76s ========================
+======================== 1 failed, 32 passed in 21.55s ========================

@@ -9,13 +9,13 @@
 | 分支 | commit | 用途 |
 |---|---|---|
 | `solution`（默认） | 本 README 所在 commit；HEAD 见仓库首页 | 基线树 + 补丁 + 证据 + 文档 + verifier |
-| `solution-ref` | `35e6652822e40e4cd35e51a5f1765494da048610` | 参考解：`transaction.atomic()` + Room 行锁 `select_for_update()` + 部分唯一索引 `uniq_active_room_start` |
-| `alt-ref` | `1cc44cbe172d3b3f3c4eda7122366b273e5f3051` | 第二实现：PostgreSQL 排他约束 `EXCLUDE USING gist (room_id WITH =, tstzrange(start_at,end_at,'[)') WITH &&) WHERE status='active'`（`btree_gist`） |
-| `evade-raw-sql` | `4db7f7878246b7a934ca201de90d93bbb30700af` | 反例 1：原生 SQL 从视图挪到 `services/booking.py` |
-| `evade-no-constraint` | `f7bf6a97e5d9c9ea3d9782be6783eca2ad15ef58` | 反例 2：去约束 + 先查后插无行锁 |
-| `evade-empty-reverse` | `7290a53968da54a3c278c4436f05fec4aa953585` | 反例 3：0002 逆向 `RunPython.noop` |
+| `solution-ref` | `294dd7a63ec77f8bb0ca8735281f1b73b48b1dc6` | 参考解：`transaction.atomic()` + Room 行锁 `select_for_update()` + 部分唯一索引 `uniq_active_room_start` |
+| `alt-ref` | `556560d18cb54b85f3ca77bf793896fad71ebfb5` | 第二实现：PostgreSQL 排他约束 `EXCLUDE USING gist (room_id WITH =, tstzrange(start_at,end_at,'[)') WITH &&) WHERE status='active'`（`btree_gist`） |
+| `evade-raw-sql` | `abb9bb8f09dfc8c1c33f9aa8b4e066d577147c78` | 反例 1：原生 SQL 从视图挪到 `services/booking.py` |
+| `evade-no-constraint` | `ae1ffb1dd33d38c6fbdf31088e5e69059857b765` | 反例 2：去约束 + 先查后插无行锁 |
+| `evade-empty-reverse` | `dadf4c16da1f812b894fce5cf84f1207c95acc68` | 反例 3：0002 逆向 `RunPython.noop` |
 
-做题者工作区固定 commit：`vivo21/p18897-roombook-workspace` 的 `solver` = `9d8ca5821d9c5712003487462b29988236e5baf6`。
+做题者工作区固定 commit：`vivo21/p18897-roombook-workspace` 的 `solver` = `19319ad3af34a96b403e87c5a75439075f625b3e`。
 
 ## 目录
 
@@ -83,7 +83,7 @@ git apply solution/refactor.patch   # 或 alt/fix.patch
 
 ## 复验注意
 
-- `verifier/test_04_migrations.py` 会在本机 PostgreSQL 创建 `roombook_ver_m01..m05` 等临时库；`run.sh` 会重建 `roombook_verify`。请确保 5433 端口 PG 17.6 可用并允许创建数据库。
+- `verifier/test_04_migrations.py` 会在本机 PostgreSQL 创建以 `ROOMBOOK_VERIFY_DB`/`ROOMBOOK_DB_NAME` 前缀和运行哈希命名的 `_m01..m05` 临时库；`run.sh` 会重建 `roombook_verify`。请确保 5433 端口 PG 17.6 可用并允许创建数据库。
 - 离线 wheel 为 cp313 win_amd64；Linux 审核环境请用 pip 安装 `requirements.txt`（版本锁定）或自行准备 Linux 的 psycopg-binary 轮子。
 - 独立设计复核是**独立 AI 复核**（`INDEPENDENT_REVIEW.md`），不是真人签字/人工验收；如平台要求真人签字需另行安排。
-- 本题包替换的是原 GrantBook 交付（旧 solution 仓 `p18897-grantbook-*` 保持不动，仅作历史记录）。
+- 本包按中标 bid 109995 的 roombook 承诺补交；原 GrantBook 两仓（`p18897-grantbook-*`）仅作历史保留，本包不声明 GrantBook 满足本单签约要求，最终以买家对 roombook 的验收为准。

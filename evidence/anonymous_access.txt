@@ -1,6 +1,9 @@
-# anonymous access checks (no Authorization header, GH_TOKEN unset; final SHAs)
-200 https://raw.githubusercontent.com/vivo21/p18897-roombook-workspace/9d8ca5821d9c5712003487462b29988236e5baf6/TASK.md
-200 https://raw.githubusercontent.com/vivo21/p18897-roombook-workspace/9d8ca5821d9c5712003487462b29988236e5baf6/verifier/run.sh
-200 https://raw.githubusercontent.com/vivo21/p18897-roombook-solution/35e6652822e40e4cd35e51a5f1765494da048610/booking/views.py
-200 https://raw.githubusercontent.com/vivo21/p18897-roombook-solution/1cc44cbe172d3b3f3c4eda7122366b273e5f3051/booking/services/booking.py
-200 https://codeload.github.com/vivo21/p18897-roombook-workspace/tar.gz/9d8ca5821d9c5712003487462b29988236e5baf6
+# anonymous access checks (no Authorization header, GH_TOKEN unset; final SHAs, 2026-12-30)
+# Six final anonymous clones from these public URLs succeeded with credential.helper disabled;
+# HEAD values are recorded in clone_summary.txt and evidence/runs/*.sha.txt.
+# Raw/codeload checks below use Range: bytes=0-0 (HTTP 206) or a normal GET (HTTP 200).
+206 https://raw.githubusercontent.com/vivo21/p18897-roombook-workspace/19319ad3af34a96b403e87c5a75439075f625b3e/TASK.md
+206 https://raw.githubusercontent.com/vivo21/p18897-roombook-workspace/19319ad3af34a96b403e87c5a75439075f625b3e/verifier/run.sh
+206 https://raw.githubusercontent.com/vivo21/p18897-roombook-solution/294dd7a63ec77f8bb0ca8735281f1b73b48b1dc6/booking/views.py
+206 https://raw.githubusercontent.com/vivo21/p18897-roombook-solution/556560d18cb54b85f3ca77bf793896fad71ebfb5/booking/services/booking.py
+200 https://codeload.github.com/vivo21/p18897-roombook-workspace/tar.gz/19319ad3af34a96b403e87c5a75439075f625b3e

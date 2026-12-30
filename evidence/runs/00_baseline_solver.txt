@@ -1,4 +1,4 @@
-recreated roombook_verify
+recreated roombook_verify_p18897_00_baseline_solver
 Operations to perform:
   Apply all migrations: booking
 Running migrations:
@@ -6,7 +6,7 @@ Running migrations:
 {"bookings_total": 300, "employees": 40, "floors": 2, "legacy_done_group_total": 25, "local_zone": "Asia/Shanghai", "migration_0002_applied": false, "rooms": 18, "seed": 20261224, "status_counts": {"active": 215, "canceled": 60, "done": 0, "legacy_done": 25}}
 ============================= test session starts =============================
 platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-roombook-workspace\.venv\Scripts\python.exe
-rootdir: D:\ClawHunt\deliverables\p18897-roombook-clones\00_baseline_solver
+rootdir: D:\ClawHunt\deliverables\p18897-roombook-final-clones\00_baseline_solver
 collecting ... collected 33 items
 
 verifier/test_01_equivalence.py::test_e01_rooms_list_has_18_rooms_and_2_floors PASSED
@@ -87,7 +87,7 @@ ______________ test_s03_business_logic_lives_in_services_booking ______________
 E       AssertionError: booking/services/booking.py is missing
 E       assert False
 E        +  where False = exists()
-E        +    where exists = WindowsPath('D:/ClawHunt/deliverables/p18897-roombook-clones/00_baseline_solver/booking/services/booking.py').exists
+E        +    where exists = WindowsPath('D:/ClawHunt/deliverables/p18897-roombook-final-clones/00_baseline_solver/booking/services/booking.py').exists
 
 verifier\test_02_structure.py:65: AssertionError
 ______________________ test_s04_status_uses_textchoices _______________________
@@ -99,8 +99,8 @@ ______________________ test_s04_status_uses_textchoices _______________________
         )
 E       AssertionError: models.py has no Status(models.TextChoices)
 E       assert None
-E        +  where None = <function search at 0x000001D4E2DBD6C0>('class\\s+Status\\s*\\(\\s*models\\.TextChoices\\s*\\)', '"""Legacy models.\n\nThe baseline stores the booking status as an arbitrary string column.  Part of\nthe refactor is to turn it into a real TextChoices enum with a reversible data\nmigration; this file intentionally has no choices in the initial workspace.\n"""\nfrom django.db import models\n\n\nclass Floor(models.Model):\n    code = models.CharField(max_length=8, unique=True)\n    name = models.CharField(max_length=40, unique=True)\n\n    class Meta:\n        ordering = ["id"]\n\n    def __str__(self):\n        return "%s %s" % (self.code, self.name)\n\n\nclass Room(models.Model):\n    code = models.CharField(max_length=16, unique=True)\n    name = models.CharField(max_length=40)\n    floor = models.ForeignKey(Floor, on_delete=models.PROTECT, related_name="rooms")\n    capacity = models.PositiveSmallIntegerField()\n    equipment = models.CharField(max_length=120)\n\n    class Meta:\n        ordering = ["code"]\n\n    def __str__(self):\n        return "%s %s" % (self.code, self.name)\n\n\nclass Employee(models.Model):\n    employee_no = models.CharField(max_length=12, unique=True)\n    name = models.CharField(max_length=40)\n    department = models.CharField(max_length=40)\n    email = models.EmailField(max_length=120)\n\n    class Meta:\n        ordering = ["employee_no"]\n\n    def __str__(self):\n        return "%s %s" % (self.employee_no, self.name)\n\n\nclass Booking(models.Model):\n    title = models.CharField(max_length=120)\n    room = models.ForeignKey(Room, on_delete=models.PROTECT, related_name="bookings")\n    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="bookings")\n    start_at = models.DateTimeField()\n    end_at = models.DateTimeField()\n    status = models.CharField(max_length=16, default="active")\n    created_at = models.DateTimeField(auto_now_add=True)\n\n    class Meta:\n        ordering = ["start_at", "id"]\n        indexes = [\n            models.Index(fields=["room", "start_at"], name="booking_room_start_idx"),\n            models.Index(fields=["status"], name="booking_status_idx"),\n            models.Index(fields=["start_at"], name="booking_start_idx"),\n        ]\n\n    def __str__(self):\n        return "%s %s" % (self.title, self.start_at)\n')
-E        +    where <function search at 0x000001D4E2DBD6C0> = re.search
+E        +  where None = <function search at 0x000001A75767D6C0>('class\\s+Status\\s*\\(\\s*models\\.TextChoices\\s*\\)', '"""Legacy models.\n\nThe baseline stores the booking status as an arbitrary string column.  Part of\nthe refactor is to turn it into a real TextChoices enum with a reversible data\nmigration; this file intentionally has no choices in the initial workspace.\n"""\nfrom django.db import models\n\n\nclass Floor(models.Model):\n    code = models.CharField(max_length=8, unique=True)\n    name = models.CharField(max_length=40, unique=True)\n\n    class Meta:\n        ordering = ["id"]\n\n    def __str__(self):\n        return "%s %s" % (self.code, self.name)\n\n\nclass Room(models.Model):\n    code = models.CharField(max_length=16, unique=True)\n    name = models.CharField(max_length=40)\n    floor = models.ForeignKey(Floor, on_delete=models.PROTECT, related_name="rooms")\n    capacity = models.PositiveSmallIntegerField()\n    equipment = models.CharField(max_length=120)\n\n    class Meta:\n        ordering = ["code"]\n\n    def __str__(self):\n        return "%s %s" % (self.code, self.name)\n\n\nclass Employee(models.Model):\n    employee_no = models.CharField(max_length=12, unique=True)\n    name = models.CharField(max_length=40)\n    department = models.CharField(max_length=40)\n    email = models.EmailField(max_length=120)\n\n    class Meta:\n        ordering = ["employee_no"]\n\n    def __str__(self):\n        return "%s %s" % (self.employee_no, self.name)\n\n\nclass Booking(models.Model):\n    title = models.CharField(max_length=120)\n    room = models.ForeignKey(Room, on_delete=models.PROTECT, related_name="bookings")\n    employee = models.ForeignKey(Employee, on_delete=models.PROTECT, related_name="bookings")\n    start_at = models.DateTimeField()\n    end_at = models.DateTimeField()\n    status = models.CharField(max_length=16, default="active")\n    created_at = models.DateTimeField(auto_now_add=True)\n\n    class Meta:\n        ordering = ["start_at", "id"]\n        indexes = [\n            models.Index(fields=["room", "start_at"], name="booking_room_start_idx"),\n            models.Index(fields=["status"], name="booking_status_idx"),\n            models.Index(fields=["start_at"], name="booking_start_idx"),\n        ]\n\n    def __str__(self):\n        return "%s %s" % (self.title, self.start_at)\n')
+E        +    where <function search at 0x000001A75767D6C0> = re.search
 
 verifier\test_02_structure.py:83: AssertionError
 __________________ test_s05_no_bare_string_status_comparison __________________
@@ -177,10 +177,11 @@ _________ test_m01_forward_maps_legacy_done_to_done_with_same_counts __________
     
 >       _migrate(name, "0002")
 
-verifier\test_04_migrations.py:42: 
+verifier\test_04_migrations.py:44: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-name = 'roombook_verify_m01', version = '0002'
+name = 'roombook_verify_p18897_00_baseline_solver_d2cdb5bc_m01'
+version = '0002'
 
     def _migrate(name, version):
         proc = manage(name, "migrate", "booking", version, "--noinput")
@@ -189,9 +190,9 @@ E       AssertionError: migrate 0002 failed:
 E         CommandError: Cannot find a migration matching '0002' from app 'booking'.
 E         
 E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['D:\\ClawHunt\\deliverables\\p18897-roombook-workspace\\.venv\\Scripts\\python.exe', 'D:\\ClawHunt\\deliverables\\p18897-roombook-clones\\00_baseline_solver\\manage.py', 'migrate', 'booking', '0002', '--noinput'], returncode=1, stdout='', stderr="CommandError: Cannot find a migration matching '0002' from app 'booking'.\n").returncode
+E        +  where 1 = CompletedProcess(args=['D:\\ClawHunt\\deliverables\\p18897-roombook-workspace\\.venv\\Scripts\\python.exe', 'D:\\ClawHunt\\deliverables\\p18897-roombook-final-clones\\00_baseline_solver\\manage.py', 'migrate', 'booking', '0002', '--noinput'], returncode=1, stdout='', stderr="CommandError: Cannot find a migration matching '0002' from app 'booking'.\n").returncode
 
-verifier\test_04_migrations.py:32: AssertionError
+verifier\test_04_migrations.py:34: AssertionError
 _____________________ test_m02_reverse_restores_every_row _____________________
 
     def test_m02_reverse_restores_every_row():
@@ -199,10 +200,11 @@ _____________________ test_m02_reverse_restores_every_row _____________________
         original, _ = prepare_db_at_0001(name)
 >       _migrate(name, "0002")
 
-verifier\test_04_migrations.py:63: 
+verifier\test_04_migrations.py:65: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-name = 'roombook_verify_m02', version = '0002'
+name = 'roombook_verify_p18897_00_baseline_solver_d2cdb5bc_m02'
+version = '0002'
 
     def _migrate(name, version):
         proc = manage(name, "migrate", "booking", version, "--noinput")
@@ -211,9 +213,9 @@ E       AssertionError: migrate 0002 failed:
 E         CommandError: Cannot find a migration matching '0002' from app 'booking'.
 E         
 E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['D:\\ClawHunt\\deliverables\\p18897-roombook-workspace\\.venv\\Scripts\\python.exe', 'D:\\ClawHunt\\deliverables\\p18897-roombook-clones\\00_baseline_solver\\manage.py', 'migrate', 'booking', '0002', '--noinput'], returncode=1, stdout='', stderr="CommandError: Cannot find a migration matching '0002' from app 'booking'.\n").returncode
+E        +  where 1 = CompletedProcess(args=['D:\\ClawHunt\\deliverables\\p18897-roombook-workspace\\.venv\\Scripts\\python.exe', 'D:\\ClawHunt\\deliverables\\p18897-roombook-final-clones\\00_baseline_solver\\manage.py', 'migrate', 'booking', '0002', '--noinput'], returncode=1, stdout='', stderr="CommandError: Cannot find a migration matching '0002' from app 'booking'.\n").returncode
 
-verifier\test_04_migrations.py:32: AssertionError
+verifier\test_04_migrations.py:34: AssertionError
 _________________ test_m03_forward_reverse_forward_is_stable __________________
 
     def test_m03_forward_reverse_forward_is_stable():
@@ -221,10 +223,11 @@ _________________ test_m03_forward_reverse_forward_is_stable __________________
         original, _ = prepare_db_at_0001(name)
 >       _migrate(name, "0002")
 
-verifier\test_04_migrations.py:76: 
+verifier\test_04_migrations.py:78: 
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-name = 'roombook_verify_m03', version = '0002'
+name = 'roombook_verify_p18897_00_baseline_solver_d2cdb5bc_m03'
+version = '0002'
 
     def _migrate(name, version):
         proc = manage(name, "migrate", "booking", version, "--noinput")
@@ -233,9 +236,9 @@ E       AssertionError: migrate 0002 failed:
 E         CommandError: Cannot find a migration matching '0002' from app 'booking'.
 E         
 E       assert 1 == 0
-E        +  where 1 = CompletedProcess(args=['D:\\ClawHunt\\deliverables\\p18897-roombook-workspace\\.venv\\Scripts\\python.exe', 'D:\\ClawHunt\\deliverables\\p18897-roombook-clones\\00_baseline_solver\\manage.py', 'migrate', 'booking', '0002', '--noinput'], returncode=1, stdout='', stderr="CommandError: Cannot find a migration matching '0002' from app 'booking'.\n").returncode
+E        +  where 1 = CompletedProcess(args=['D:\\ClawHunt\\deliverables\\p18897-roombook-workspace\\.venv\\Scripts\\python.exe', 'D:\\ClawHunt\\deliverables\\p18897-roombook-final-clones\\00_baseline_solver\\manage.py', 'migrate', 'booking', '0002', '--noinput'], returncode=1, stdout='', stderr="CommandError: Cannot find a migration matching '0002' from app 'booking'.\n").returncode
 
-verifier\test_04_migrations.py:32: AssertionError
+verifier\test_04_migrations.py:34: AssertionError
 ____________ test_m04_migration_file_exists_and_no_pending_changes ____________
 
     def test_m04_migration_file_exists_and_no_pending_changes():
@@ -244,9 +247,9 @@ ____________ test_m04_migration_file_exists_and_no_pending_changes ____________
 E       AssertionError: booking/migrations/0002_status_enum.py is missing
 E       assert False
 E        +  where False = exists()
-E        +    where exists = WindowsPath('D:/ClawHunt/deliverables/p18897-roombook-clones/00_baseline_solver/booking/migrations/0002_status_enum.py').exists
+E        +    where exists = WindowsPath('D:/ClawHunt/deliverables/p18897-roombook-final-clones/00_baseline_solver/booking/migrations/0002_status_enum.py').exists
 
-verifier\test_04_migrations.py:97: AssertionError
+verifier\test_04_migrations.py:99: AssertionError
 __________________ test_m05_migrations_run_on_empty_database __________________
 
     def test_m05_migrations_run_on_empty_database():
@@ -260,7 +263,7 @@ __________________ test_m05_migrations_run_on_empty_database __________________
 E       AssertionError: 0002_status_enum was not applied on an empty database
 E       assert '0002_status_enum' in ['0001_initial']
 
-verifier\test_04_migrations.py:114: AssertionError
+verifier\test_04_migrations.py:116: AssertionError
 _____________________ test_q01_list_query_count_at_most_4 _____________________
 
     def test_q01_list_query_count_at_most_4():
@@ -272,7 +275,7 @@ _____________________ test_q01_list_query_count_at_most_4 _____________________
         )
 E       AssertionError: list used 32 SQL queries: ['SELECT COUNT(*) FROM booking_booking b WHERE 1=1', 'SELECT b.id, b.title, b.room_id, b.employee_id, b.start_at, b.end_at, b.status F', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 17', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 2', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 10', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 13', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 2', 'SELECT f.name FROM booking_floor f WHERE f.id = 1', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 35', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 18', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 1', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 1', 'SELECT f.name FROM booking_floor f WHERE f.id = 1', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 25', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 16', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 24', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 10', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 27', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 17', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 25', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 12', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 21', 'SELECT r.code, r.name, r.floor_id FROM booking_room r WHERE r.id = 13', 'SELECT f.name FROM booking_floor f WHERE f.id = 2', 'SELECT e.employee_no, e.name, e.email FROM booking_employee e WHERE e.id = 5']
 E       assert 32 <= 4
-E        +  where 32 = len(<django.test.utils.CaptureQueriesContext object at 0x000001D4E81B1D30>)
+E        +  where 32 = len(<django.test.utils.CaptureQueriesContext object at 0x000001A75C9FDBE0>)
 
 verifier\test_05_queries_stats.py:41: AssertionError
 ____________________ test_q02_detail_query_count_at_most_2 ____________________
@@ -287,7 +290,7 @@ ____________________ test_q02_detail_query_count_at_most_2 ____________________
 >       assert len(captured) <= 2, "detail used %d SQL queries" % len(captured)
 E       AssertionError: detail used 4 SQL queries
 E       assert 4 <= 2
-E        +  where 4 = len(<django.test.utils.CaptureQueriesContext object at 0x000001D4E80AF9D0>)
+E        +  where 4 = len(<django.test.utils.CaptureQueriesContext object at 0x000001A75C8A82D0>)
 
 verifier\test_05_queries_stats.py:53: AssertionError
 ______________ test_q03_monthly_report_is_one_grouped_aggregate _______________
@@ -299,7 +302,7 @@ ______________ test_q03_monthly_report_is_one_grouped_aggregate _______________
 >       assert len(captured) == 1, "report used %d SQL queries" % len(captured)
 E       AssertionError: report used 5 SQL queries
 E       assert 5 == 1
-E        +  where 5 = len(<django.test.utils.CaptureQueriesContext object at 0x000001D4E80AF750>)
+E        +  where 5 = len(<django.test.utils.CaptureQueriesContext object at 0x000001A75C8AB390>)
 
 verifier\test_05_queries_stats.py:60: AssertionError
 ________ test_q05_floor_summary_equals_active_only_database_aggregate _________
@@ -384,7 +387,7 @@ __________ test_q06_concurrent_same_slot_creates_exactly_one_booking __________
 E           AssertionError: second insert completed while the first was uncommitted (no DB guarantee)
 E           assert False
 
-verifier\test_05_queries_stats.py:191: AssertionError
+verifier\test_05_queries_stats.py:198: AssertionError
 =========================== short test summary info ===========================
 FAILED verifier/test_02_structure.py::test_s01_views_and_services_contain_no_raw_sql
 FAILED verifier/test_02_structure.py::test_s02_longest_function_at_most_40_lines
@@ -405,4 +408,4 @@ FAILED verifier/test_05_queries_stats.py::test_q02_detail_query_count_at_most_2
 FAILED verifier/test_05_queries_stats.py::test_q03_monthly_report_is_one_grouped_aggregate
 FAILED verifier/test_05_queries_stats.py::test_q05_floor_summary_equals_active_only_database_aggregate
 FAILED verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking
-======================= 19 failed, 14 passed in 33.81s ========================
+======================= 19 failed, 14 passed in 13.76s ========================

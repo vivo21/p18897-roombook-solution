@@ -1,20 +1,21 @@
-== offline install into fresh venv (Python 3.13.14) ==
-clone: solution-ref 35e6652822e40e4cd35e51a5f1765494da048610
-command: .venv/Scripts/python -m pip install --no-index --find-links vendor/wheels -r requirements.txt
-Looking in links: d:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\django-5.1.15-py3-none-any.whl (from -r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 1))
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\psycopg-3.3.11-py3-none-any.whl (from psycopg[binary]==3.3.11->-r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 2))
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\tzdata-2026.6-py2.py3-none-any.whl (from -r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 3))
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\pytest-9.2.0-py3-none-any.whl (from -r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 4))
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\pytest_django-4.14.0-py3-none-any.whl (from -r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 5))
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\asgiref-3.14.0-py3-none-any.whl (from Django==5.1.15->-r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 1))
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\sqlparse-0.6.1-py3-none-any.whl (from Django==5.1.15->-r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 1))
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\colorama-0.4.6-py2.py3-none-any.whl (from pytest==9.2.0->-r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 4))
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\iniconfig-2.3.1-py3-none-any.whl (from pytest==9.2.0->-r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 4))
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\packaging-26.4-py3-none-any.whl (from pytest==9.2.0->-r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 4))
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\pluggy-1.7.0-py3-none-any.whl (from pytest==9.2.0->-r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 4))
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\pygments-2.21.1-py3-none-any.whl (from pytest==9.2.0->-r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 4))
-Processing .\deliverables\p18897-roombook-clones\01_solution_ref\vendor\wheels\psycopg_binary-3.3.11-cp313-cp313-win_amd64.whl (from psycopg[binary]==3.3.11->-r D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref\requirements.txt (line 2))
+# RoomBook final offline check (2026-12-30)
+clone: solution-ref 294dd7a63ec77f8bb0ca8735281f1b73b48b1dc6
+venv: freshly created from Python 3.13.14 base interpreter
+command: pip install --no-index --find-links vendor/wheels -r requirements.txt
+Looking in links: vendor/wheels
+Processing .\vendor\wheels\django-5.1.15-py3-none-any.whl (from -r requirements.txt (line 1))
+Processing .\vendor\wheels\psycopg-3.3.11-py3-none-any.whl (from psycopg[binary]==3.3.11->-r requirements.txt (line 2))
+Processing .\vendor\wheels\tzdata-2026.6-py2.py3-none-any.whl (from -r requirements.txt (line 3))
+Processing .\vendor\wheels\pytest-9.2.0-py3-none-any.whl (from -r requirements.txt (line 4))
+Processing .\vendor\wheels\pytest_django-4.14.0-py3-none-any.whl (from -r requirements.txt (line 5))
+Processing .\vendor\wheels\asgiref-3.14.0-py3-none-any.whl (from Django==5.1.15->-r requirements.txt (line 1))
+Processing .\vendor\wheels\sqlparse-0.6.1-py3-none-any.whl (from Django==5.1.15->-r requirements.txt (line 1))
+Processing .\vendor\wheels\colorama-0.4.6-py2.py3-none-any.whl (from pytest==9.2.0->-r requirements.txt (line 4))
+Processing .\vendor\wheels\iniconfig-2.3.1-py3-none-any.whl (from pytest==9.2.0->-r requirements.txt (line 4))
+Processing .\vendor\wheels\packaging-26.4-py3-none-any.whl (from pytest==9.2.0->-r requirements.txt (line 4))
+Processing .\vendor\wheels\pluggy-1.7.0-py3-none-any.whl (from pytest==9.2.0->-r requirements.txt (line 4))
+Processing .\vendor\wheels\pygments-2.21.1-py3-none-any.whl (from pytest==9.2.0->-r requirements.txt (line 4))
+Processing .\vendor\wheels\psycopg_binary-3.3.11-cp313-cp313-win_amd64.whl (from psycopg[binary]==3.3.11->-r requirements.txt (line 2))
 Installing collected packages: tzdata, sqlparse, pygments, psycopg-binary, pluggy, packaging, iniconfig, colorama, asgiref, pytest, psycopg, Django, pytest-django
 
 Successfully installed Django-5.1.15 asgiref-3.14.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 psycopg-3.3.11 psycopg-binary-3.3.11 pygments-2.21.1 pytest-9.2.0 pytest-django-4.14.0 sqlparse-0.6.1 tzdata-2026.6
@@ -25,11 +26,9 @@ python 3.13.14
 django 5.1.15
 psycopg 3.3.11
 pytest 9.2.0
-pytest-django 4.14.0
-postgres_server 17.6
 
-== verifier run on fresh clone of solution-ref with the fresh venv ==
-recreated roombook_verify_fresh3
+== final solution-ref verifier in same venv ==
+recreated roombook_verify_p18897_offline_final
 Operations to perform:
   Apply all migrations: booking
 Running migrations:
@@ -37,8 +36,8 @@ Running migrations:
   Applying booking.0002_status_enum... OK
 {"bookings_total": 300, "employees": 40, "floors": 2, "legacy_done_group_total": 25, "local_zone": "Asia/Shanghai", "migration_0002_applied": true, "rooms": 18, "seed": 20261224, "status_counts": {"active": 215, "canceled": 60, "done": 25, "legacy_done": 0}}
 ============================= test session starts =============================
-platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-roombook-freshvenv3\Scripts\python.exe
-rootdir: D:\ClawHunt\deliverables\p18897-roombook-clones\01_solution_ref
+platform win32 -- Python 3.13.14, pytest-9.2.0, pluggy-1.7.0 -- D:\ClawHunt\deliverables\p18897-roombook-final-venv\Scripts\python.exe
+rootdir: D:\ClawHunt\deliverables\p18897-roombook-final-clones\01_solution_ref
 collecting ... collected 33 items
 
 verifier/test_01_equivalence.py::test_e01_rooms_list_has_18_rooms_and_2_floors PASSED
@@ -76,5 +75,5 @@ verifier/test_05_queries_stats.py::test_q05_floor_summary_equals_active_only_dat
 verifier/test_05_queries_stats.py::test_q06_concurrent_same_slot_creates_exactly_one_booking concurrency app results: [302, 409, 409, 409, 409, 409, 409, 409] errors: []
 PASSED
 
-============================= 33 passed in 24.78s =============================
+============================= 33 passed in 39.34s =============================
 verifier exit code: 0
